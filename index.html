@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Badminton Detector · 羽球雙打回放</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header><div class="wrap row">
+<a class="brand" href="./index.html"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><g transform="rotate(38,18,18)"><path d="M6 6Q18 1 30 6L23 23H13Z M13 5L16 23M23 5L20 23M10 16H26"/><path fill="currentColor" d="M13 26H23A5 5 0 0 1 13 26"/></g></svg>Badminton Detector</a>
+<div class="subbrand">雙打影片分析</div>
+<div class="flex"></div>
+<button id="upload">＋ 匯入影片</button><button id="export">匯出 CSV ↓</button>
+</div></header>
+<main class="wrap">
+<section class="headline row"><div><small id="tag">TEAM 13　 /　 MATCH REVIEW</small><h1 id="title">羽球雙打逐拍回放</h1></div>
+<div class="flex"></div><div id="modes" class="seg"><button id="review" class="active">逐格複核</button><button id="auto">自動偵測</button></div>
+</section>
+<div class="row switch"><div class="row" id="tabs"></div><div class="flex"></div><label><input type="checkbox" id="show" checked> 軌跡與球員</label></div>
+<section class="mainGrid">
+<article class="media panel">
+<div class="stage"><video id="film" playsinline muted preload="auto" src="assets/court.mp4"></video><canvas width="1280" height="720" id="overlay"></canvas><button id="big" aria-label="播放影片">▶</button></div>
+<div class="player">
+<div id="ruler"><div id="progress"></div><div id="dots"></div><input id="seek" aria-label="比賽進度" type="range" min="0" max="10000" step="1" value="0"></div>
+<div class="row"><button id="play" aria-label="播放或暫停">▶</button><button id="prev" aria-label="上一拍">❮</button><button id="next" aria-label="下一拍">❯</button>
+<span class="mono" id="clock"></span><div class="flex"></div><span id="det"></span><select aria-label="播放速度" id="speed"><option value=".25">0.25×</option><option value=".5" selected>0.5×</option><option value=".75">0.75×</option><option value="1">1×</option><option value="1.5">1.5×</option></select></div></div>
+</article>
+<article class="map panel"><div class="row"><strong>站位俯視圖</strong><div class="flex"></div><small>6.10 × 13.40 m</small></div>
+<div class="side far"><b>Ｂ</b> 遠場 <span id="far"></span></div>
+<canvas id="court" width="500" height="800"></canvas>
+<div class="side near"><b>Ａ</b> 近場 <span id="near"></span></div>
+</article>
+</section>
+<section class="lower"><article class="panel shots"><div class="row"><h2>逐拍紀錄</h2><div class="flex"></div><span id="partial"></span></div><div id="list"></div></article>
+<article class="panel detail"><div class="row"><h2 id="shot">本拍分析</h2><div class="flex"></div><small id="origin"></small></div>
+<div id="verdict"></div><div id="suggest"></div></article></section>
+<details class="explain panel"><summary>如何讀懂這些結果</summary>
+<p>黃色線段是羽球在影片中的二維移動。空心圓表示短暫缺測後的插值，較長的缺口會留白。俯視圖只投影球員腳點，跳起時的位置可能偏移。A1、A2 代表近場，B1、B2 代表遠場，每段重新編號。</p>
+<p id="reviewText">逐格複核模式使用畫面判讀的時間、球員與球種，旁邊保留同時間與球員下的模型預測。自動偵測模式使用整條推論流程。短片已剪去空檔，完整誤報請見 <a href="results/candidates.csv">偵測清單</a>。第三段從回合中途開始。</p>
+<p>下一拍顯示單打資料訓練的條件機率，使用目前及前一拍的球種。複核模式使用複核球種，自動模式使用模型輸出。各類不代表勝率或最佳戰術。空白鍵播放，左右鍵切換擊球，逗號與句號逐幀移動。</p>
+</details>
+<footer>Badminton Detector　/　Team 13　 · 　Badminton Match Video Analysis <span id="credit">片源取自使用者提供的 BWF TV 轉播螢幕錄影</span></footer>
+</main>
+<dialog id="dialog"><form method="dialog"><button class="close" aria-label="關閉">✕</button></form><h2>分析自己的影片</h2>
+<p id="hint"></p><div id="importer"><input type="file" id="file" accept="video/*"><div id="inputs" hidden>
+<video id="preview" playsinline muted controls></video><p>暫停在全場清楚的畫面後，依序點選遠左、遠右、近左、近右四個雙打外角。</p>
+<canvas width="1280" height="720" id="cal"></canvas>
+<div class="row"><button id="reset">重新選點</button><label><input type="checkbox" id="green" checked> 篩選綠色球場</label><button id="run" disabled>開始分析</button></div></div></div><p id="msg"></p></dialog>
+<script src="assets/match.js"></script><script src="assets/app.js"></script>
+</body></html>

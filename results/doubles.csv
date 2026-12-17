@@ -1,0 +1,15 @@
+clip,frame,seconds,reference_hitter,reference_type,certainty,detected_frame,detected_hitter,detected_type,correct_event,correct_hitter,correct_all,at_ref_hitter,at_ref_hitter_type,at_ref_type,correct_class,confidence,near_ref,near_pred,far_ref,far_pred,ankle_point_error_m,observed,shuttle_measured,note
+1,155,5.167,A1,發球,high,159.0,A1,發球,True,True,True,A1,發球,發球,True,0.9991,前後,前後,前後,前後,0.051,True,False,近場前排短發
+1,170,5.667,B1,網前球,medium,174.0,B1,網前球,True,True,True,B1,網前球,網前球,True,0.8214,前後,前後,前後,前後,0.073,True,True,遠場接發貼網
+1,182,6.067,A1,網前球,low,183.0,A1,網前球,True,True,True,A1,網前球,網前球,True,0.9791,前後,前後,前後,前後,0.15,False,True,網前重疊且回球未過網
+2,495,16.5,B1,發球,high,,,,False,False,False,B1,平抽／推撲,平抽／推撲,False,0.4054,左右,前後,前後,前後,0.288,True,True,遠場短發
+2,512,17.067,A1,平抽／推撲,medium,514.0,A1,網前球,True,True,False,A1,網前球,網前球,False,0.984,前後,前後,前後,前後,0.194,True,True,上步向右側推球
+3,871,29.033,B1,高遠／挑球,high,870.0,A1,高遠／挑球,True,False,False,A1,高遠／挑球,高遠／挑球,True,0.9895,前後,前後,前後,前後,0.124,False,True,遠場前排起高球，片段開頭缺發球
+3,920,30.667,A2,殺球,high,920.0,A2,殺球,True,True,True,A2,殺球,殺球,True,0.8246,前後,前後,左右,左右,0.068,True,True,近場後排跳殺，腳點為空中投影
+3,933,31.1,B2,平抽／推撲,medium,933.0,B2,平抽／推撲,True,True,True,B2,平抽／推撲,平抽／推撲,True,0.5039,前後,前後,左右,左右,0.067,True,True,遠場左側快速防守回抽
+3,951,31.7,A2,網前球,low,953.0,A2,切球,True,True,False,A2,網前球,網前球,True,0.6,左右,前後,左右,左右,0.136,True,True,近場左側回網
+4,1344,44.8,B1,發球,high,,,,False,False,False,A2,發球,網前球,False,0.8843,左右,前後,前後,前後,0.119,True,True,遠場短發
+4,1358,45.267,A1,平抽／推撲,medium,1360.0,A1,網前球,True,True,False,A1,網前球,網前球,False,0.8885,前後,前後,前後,前後,0.262,True,False,上步向左推球
+4,1382,46.067,B1,網前球,medium,1382.0,B1,網前球,True,True,True,B1,網前球,網前球,True,0.6687,前後,前後,左右,缺測,0.476,True,True,遠場跨步回網，隊友遮擋
+4,1397,46.567,A2,平抽／推撲,medium,1397.0,A2,網前球,True,True,False,A2,網前球,網前球,False,0.6459,前後,前後,左右,左右,0.075,True,True,近場後排平抽
+4,1408,46.933,B1,平抽／推撲,medium,,,,False,False,False,B2,網前球,網前球,False,0.7108,前後,前後,左右,左右,1.635,True,False,遠場右側反手抽球，球短暫消失
