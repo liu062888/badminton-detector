@@ -1,0 +1,111 @@
+{
+ "match": 9,
+ "method": "pose-based hit detector (GBDT on wrist speed, 2-fold by set)",
+ "params": {
+  "thr": 0.4,
+  "gap_s": 2.5,
+  "min_hits": 3
+ },
+ "all_sets": {
+  "hit": {
+   "tp": 399,
+   "detected": 542,
+   "gt": 529,
+   "precision": 0.7361623616236163,
+   "recall": 0.7542533081285444,
+   "f1": 0.7450980392156863,
+   "mean_abs_frame_err": 1.7894736842105263,
+   "mean_abs_time_err_ms": 71.57894736842104,
+   "tolerance_frames": 6
+  },
+  "hitter_accuracy": 0.9674185463659147,
+  "hit_point_error_m": {
+   "mean": 1.0818344281548484,
+   "median": 0.7819927541072619
+  },
+  "rally": {
+   "detected": 64,
+   "gt": 66,
+   "matched": 57,
+   "precision": 0.890625,
+   "recall": 0.8636363636363636
+  }
+ },
+ "per_set": {
+  "1": {
+   "hit": {
+    "tp": 211,
+    "detected": 279,
+    "gt": 283,
+    "precision": 0.7562724014336918,
+    "recall": 0.7455830388692579,
+    "f1": 0.7508896797153025,
+    "mean_abs_frame_err": 1.8009478672985781,
+    "mean_abs_time_err_ms": 72.03791469194313,
+    "tolerance_frames": 6
+   },
+   "hitter_accuracy": 0.9715639810426541,
+   "hit_point_error_m": {
+    "mean": 1.008359888475527,
+    "median": 0.7332306193355312
+   },
+   "rally": {
+    "detected": 31,
+    "gt": 32,
+    "matched": 28,
+    "precision": 0.9032258064516129,
+    "recall": 0.875
+   }
+  },
+  "2": {
+   "hit": {
+    "tp": 188,
+    "detected": 263,
+    "gt": 246,
+    "precision": 0.714828897338403,
+    "recall": 0.7642276422764228,
+    "f1": 0.7387033398821218,
+    "mean_abs_frame_err": 1.7765957446808511,
+    "mean_abs_time_err_ms": 71.06382978723406,
+    "tolerance_frames": 6
+   },
+   "hitter_accuracy": 0.9574468085106383,
+   "hit_point_error_m": {
+    "mean": 1.2188323509530363,
+    "median": 0.8419253049368461
+   },
+   "rally": {
+    "detected": 33,
+    "gt": 34,
+    "matched": 29,
+    "precision": 0.8787878787878788,
+    "recall": 0.8529411764705882
+   }
+  }
+ },
+ "hit": {
+  "tp": 399,
+  "detected": 542,
+  "gt": 529,
+  "precision": 0.7361623616236163,
+  "recall": 0.7542533081285444,
+  "f1": 0.7450980392156863,
+  "mean_abs_frame_err": 1.7894736842105263,
+  "mean_abs_time_err_ms": 71.57894736842104,
+  "tolerance_frames": 6
+ },
+ "hitter_accuracy": 0.9674185463659147,
+ "hit_point_error_m": {
+  "mean": 1.0818344281548484,
+  "median": 0.7819927541072619
+ },
+ "rally": {
+  "detected": 64,
+  "gt": 66,
+  "matched": 57,
+  "precision": 0.890625,
+  "recall": 0.8636363636363636
+ },
+ "type_accuracy_on_detected": 0.6510263929618768,
+ "type_n": 341
+}
