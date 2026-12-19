@@ -1,0 +1,47 @@
+{
+ "hit": {
+  "tp": 315,
+  "detected": 604,
+  "gt": 518,
+  "precision": 0.5215231788079471,
+  "recall": 0.6081081081081081,
+  "f1": 0.5614973262032086,
+  "mean_abs_frame_err": 2.5142857142857142,
+  "mean_abs_time_err_ms": 83.80952380952381,
+  "tolerance_frames": 6
+ },
+ "hitter_accuracy": 0.9365079365079365,
+ "hit_point_error_m": {
+  "mean": 1.034373932150239,
+  "median": 0.6224072853412448
+ },
+ "rally": {
+  "detected": 64,
+  "gt": 63,
+  "matched": 48,
+  "precision": 0.75,
+  "recall": 0.7619047619047619
+ },
+ "hit_same_time_tolerance": {
+  "tp": 345,
+  "detected": 604,
+  "gt": 518,
+  "precision": 0.5711920529801324,
+  "recall": 0.666023166023166,
+  "f1": 0.6149732620320855,
+  "mean_abs_frame_err": 2.9101449275362317,
+  "mean_abs_time_err_ms": 97.00483091787439,
+  "tolerance_frames": 7,
+  "tolerance_s": 0.24
+ },
+ "match": 31,
+ "method": "pose-based hit detector trained on match [9], applied to match 31 (cross-match)",
+ "params": {
+  "thr": 0.4,
+  "gap_s": 2.5,
+  "min_hits": 3
+ },
+ "cross_match": true,
+ "type_accuracy_on_detected": 0.503731343283582,
+ "type_n": 268
+}

@@ -1,0 +1,10 @@
+# 只在本機使用、不放進 Git 的東西
+data/
+videos/
+ckpts/
+outputs/strokes.csv
+outputs/hit_signal_*.npz
+outputs/pipeline_eval_*_xmatch.json
+!outputs/pipeline_eval_31_xmatch.json
+web/data.js
+tools/corners.json

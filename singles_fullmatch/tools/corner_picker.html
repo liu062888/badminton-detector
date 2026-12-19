@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>球場四角標記工具</title>
+<style>
+:root{--bg:#05050B;--panel:#0F1328;--rule:#222A4E;--ink:#E9F1FF;--ink2:#A7B3D6;--muted:#6874A0;--cyan:#00F0FF;--mag:#FF2A6D;--vio:#9D3CFF;--vio2:#C88BFF}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans TC",system-ui,sans-serif}
+main{max-width:1320px;margin:0 auto;padding:24px}
+h1{font:700 26px/1.2 "Rajdhani","Arial Narrow",sans-serif;letter-spacing:3px;margin:0 0 4px;color:var(--vio2)}
+p.lead{color:var(--ink2);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+.stage{position:relative;background:#000;border:1px solid var(--rule)}
+.stage video,.stage img{display:block;width:100%;height:auto}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.panel{background:var(--panel);border:1px solid var(--rule);padding:16px}
+.panel h2{font:700 14px "Rajdhani",sans-serif;letter-spacing:2px;color:var(--vio2);margin:14px 0 8px}
+.panel h2:first-child{margin-top:0}
+label{display:block;font-size:13px;color:var(--ink2);margin:8px 0 4px}
+input[type=text]{width:100%;background:#0A0D1E;color:var(--ink);border:1px solid var(--rule);padding:7px 10px;font:inherit}
+input[type=range]{width:100%}
+button{background:transparent;color:var(--ink);border:1px solid var(--rule);padding:7px 12px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--vio2);color:var(--vio2)}
+button.primary{background:var(--vio);border-color:var(--vio);color:#fff;font-weight:700}
+ol{margin:0;padding-left:20px;color:var(--ink2);font-size:14px}
+ol li.done{color:var(--cyan)} ol li.now{color:#fff;font-weight:700}
+pre{background:#0A0D1E;border:1px solid var(--rule);padding:10px;font:12px/1.5 Consolas,monospace;color:var(--ink2);white-space:pre-wrap;max-height:200px;overflow:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.drop{border:1px dashed var(--rule);padding:40px;text-align:center;color:var(--muted)}
+.err{color:var(--mag);font-size:13px;min-height:1em}
+</style>
+</head>
+<body>
+<main>
+<h1>COURT CORNER PICKER</h1>
+<p class="lead">新的轉播影片要先告訴系統「球場在畫面上的哪裡」。選一張主鏡頭的畫面，依序點雙打外框的四個角，填上球員名字，下載 <code>corners.json</code>。</p>
+<div class="grid">
+  <div>
+    <div class="stage" id="stage"><div class="drop" id="drop">選擇比賽影片（mp4）或一張截圖</div></div>
+    <input type="range" id="seek" min="0" max="1000" value="0" hidden aria-label="影片時間">
+  </div>
+  <div class="panel">
+    <h2>1 · 選檔案</h2>
+    <input type="file" id="file" accept="video/*,image/*">
+    <h2>2 · 依序點四個角（雙打外框）</h2>
+    <ol id="steps"><li>左上（遠端左角）</li><li>右上（遠端右角）</li><li>左下（近端左角）</li><li>右下（近端右角）</li></ol>
+    <div class="row"><button id="undo">復原一點</button><button id="clear">全部重點</button></div>
+    <h2>3 · 球員</h2>
+    <label for="top">第一局在畫面上方（遠端）的球員</label><input type="text" id="top" placeholder="CHOU Tien Chen">
+    <label for="bottom">第一局在畫面下方（近端）的球員</label><input type="text" id="bottom" placeholder="Jonatan CHRISTIE">
+    <label for="title">比賽名稱（選填）</label><input type="text" id="title" placeholder="Sudirman Cup 2019 Quarter-finals">
+    <p class="err" id="err"></p>
+    <div class="row"><button class="primary" id="save">下載 corners.json</button></div>
+    <h2>預覽</h2>
+    <pre id="out">{}</pre>
+  </div>
+</div>
+</main>
+<script>
+"use strict";
+const $ = s => document.querySelector(s), NS = "http://www.w3.org/2000/svg";
+let media = null, W = 1280, H = 720, pts = [];
+const svg = document.createElementNS(NS, "svg");
+function setMedia(el, w, h) {
+  W = w; H = h; $("#stage").innerHTML = ""; $("#stage").appendChild(el); $("#stage").appendChild(svg);
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); media = el; draw();
+}
+$("#file").onchange = e => {
+  const f = e.target.files[0]; if (!f) return; const url = URL.createObjectURL(f);
+  if (f.type.startsWith("video")) {
+    const v = document.createElement("video"); v.src = url; v.muted = true; v.preload = "auto";
+    v.onloadedmetadata = () => { setMedia(v, v.videoWidth, v.videoHeight); v.currentTime = Math.min(60, v.duration / 3); $("#seek").hidden = false; };
+    $("#seek").oninput = () => { if (v.duration) v.currentTime = v.duration * $("#seek").value / 1000; };
+  } else {
+    const im = new Image(); im.onload = () => { setMedia(im, im.naturalWidth, im.naturalHeight); $("#seek").hidden = true; }; im.src = url;
+  }
+};
+svg.addEventListener("click", e => {
+  if (pts.length >= 4) return;
+  const r = svg.getBoundingClientRect();
+  pts.push([(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]); draw();
+});
+$("#undo").onclick = () => { pts.pop(); draw(); };
+$("#clear").onclick = () => { pts = []; draw(); };
+["#top", "#bottom", "#title"].forEach(s => $(s).oninput = draw);
+function json() {
+  const sx = 1280 / W, sy = 720 / H;   // 系統用 1280x720 座標
+  return { corners: pts.map(p => [Math.round(p[0] * sx * 10) / 10, Math.round(p[1] * sy * 10) / 10]),
+           players: { top: $("#top").value.trim(), bottom: $("#bottom").value.trim() }, title: $("#title").value.trim() };
+}
+function draw() {
+  svg.innerHTML = "";
+  if (pts.length === 4) {
+    const o = [0, 1, 3, 2].map(i => pts[i].join(",")).join(" ");
+    const poly = document.createElementNS(NS, "polygon"); poly.setAttribute("points", o);
+    poly.setAttribute("fill", "rgba(157,60,255,.15)"); poly.setAttribute("stroke", "#00F0FF"); poly.setAttribute("stroke-width", W / 400); svg.appendChild(poly);
+  }
+  pts.forEach((p, i) => {
+    const c = document.createElementNS(NS, "circle"); c.setAttribute("cx", p[0]); c.setAttribute("cy", p[1]); c.setAttribute("r", W / 160);
+    c.setAttribute("fill", "#FF2A6D"); c.setAttribute("stroke", "#fff"); c.setAttribute("stroke-width", W / 640); svg.appendChild(c);
+    const t = document.createElementNS(NS, "text"); t.setAttribute("x", p[0] + W / 100); t.setAttribute("y", p[1] - W / 100);
+    t.setAttribute("fill", "#fff"); t.setAttribute("font-size", W / 50); t.textContent = i + 1; svg.appendChild(t);
+  });
+  document.querySelectorAll("#steps li").forEach((li, i) => li.className = i < pts.length ? "done" : (i === pts.length ? "now" : ""));
+  $("#out").textContent = JSON.stringify(json(), null, 1);
+}
+$("#save").onclick = () => {
+  const j = json();
+  if (!media) { $("#err").textContent = "先選一支影片或一張截圖。"; return; }
+  if (j.corners.length < 4) { $("#err").textContent = `還差 ${4 - j.corners.length} 個角沒點。`; return; }
+  if (!j.players.top || !j.players.bottom) { $("#err").textContent = "填上兩位球員的名字。"; return; }
+  $("#err").textContent = "";
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(j, null, 1)], { type: "application/json" }));
+  a.download = "corners.json"; a.click();
+};
+draw();
+</script>
+</body>
+</html>
