@@ -952,7 +952,7 @@ function drawOverlay() {
 
 /* ---------------- clock (video if present, else internal) ---------------- */
 const video = $("#video");
-video.src = M.video; $("#vpath").textContent = "Final Project/videos/" + M.video.split("/").pop();
+video.src = M.video; $("#vpath").textContent = "singles_fullmatch/videos/" + M.video.split("/").pop();
 ytFallback(video, video.parentElement, $("#novideo"), (window.YT_IDS || {})[M.id], { title: t("noVideoT"), loading: t("ytLoad"), fail: t("ytFail"), file: t("ytFile"), pick: t("ytPick"), watch: t("ytWatch") }, false);
 video.addEventListener("loadedmetadata", () => { hasVideo = true; $("#novideo").hidden = true; video.playbackRate = rate; if (cur) seek(cur.start); });
 video.addEventListener("error", () => { hasVideo = false; $("#novideo").hidden = false; });
@@ -1244,6 +1244,10 @@ footer{font-size:13.5px}
 .msel select:hover{border-color:var(--vio)}
 .msel select option{background:#0F1328;color:var(--ink)}
 @media (max-width:900px){.msel select{max-width:200px}}
+/* 窄視窗：選單文字不直排，放不下時整列換行 */
+.tab,.seg button{white-space:nowrap}
+@media (max-width:1100px){.top-in{flex-wrap:wrap;gap:8px 16px}.tabs{margin-left:0}}
+@media (max-width:640px){.tab{padding-left:10px;padding-right:10px}}
 </style>
 <style>
 /* 影片上的偵測標記（借鑑雙打回放：把模型輸出直接畫在畫面上） */
