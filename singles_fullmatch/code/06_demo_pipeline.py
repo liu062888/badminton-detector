@@ -231,7 +231,7 @@ out = {"match": {"id": MID, "title": f"{mi.winner} vs {mi.loser}", "tournament":
        "classes": classes, "results": results, "rallies": web_rallies}
 with open(os.path.join(ROOT, "web", "data.js"), "w", encoding="utf-8") as f:
     f.write("window.MATCH_DATA = " + json.dumps(out, ensure_ascii=False) + ";\n")
-write_match_js(out, MID, f"第 {MID} 場・{short_name(mi.winner)} vs {short_name(mi.loser)}（系統偵測）",
-               f"Match {MID} · {short_name(mi.winner)} vs {short_name(mi.loser)} (detected)")
+write_match_js(out, MID, f"訓練比賽・{short_name(mi.winner)} vs {short_name(mi.loser)}（系統偵測）",
+               f"Training match · {short_name(mi.winner)} vs {short_name(mi.loser)} (detected)")
 print("球種正確率（偵測到且對得上標註的拍）", summary["type_accuracy_on_detected"], "n", summary["type_n"])
 print("web/data.js：", len(web_rallies), "個 rally（", sum(r["matched"] for r in web_rallies), "個對得上標註）")

@@ -1,1 +1,1 @@
-window.MATCH_LIST = [{"key": "9", "zh": "第 9 場・CHOU vs CHRISTIE（系統偵測）", "en": "Match 9 · CHOU vs CHRISTIE (detected)"}, {"key": "31", "zh": "第 31 場・MARIN vs YIGIT（系統偵測・跨比賽）", "en": "Match 31 · MARIN vs YIGIT (detected, cross-match)"}];
+window.MATCH_LIST = [{"key": "9", "zh": "訓練比賽・CHOU vs CHRISTIE（系統偵測）", "en": "Training match · CHOU vs CHRISTIE (detected)"}, {"key": "31", "zh": "測試比賽・MARIN vs YIGIT（系統偵測）", "en": "Test match · MARIN vs YIGIT (detected)"}];

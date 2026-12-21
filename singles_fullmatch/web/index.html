@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rally Review — 羽球比賽回放分析</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -316,7 +317,63 @@ td.num{font-family:var(--mono)}
 .hbar .t{border-radius:0}
 footer{font-family:var(--mono);letter-spacing:1px}
 @media (prefers-reduced-motion:reduce){.ticker span,.video::after,.pname::after{animation:none!important}}
+.ythost{position:absolute;inset:0}.ythost iframe{width:100%;height:100%;border:0;pointer-events:none;display:block}.ytbtns{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}.ytbtn{cursor:pointer;padding:8px 14px;border:1px solid var(--cyan);color:var(--cyan);text-decoration:none;font-size:13px;font-family:var(--mono);background:rgba(0,240,255,.06)}.ytbtn:hover{background:rgba(0,240,255,.16)}
 </style>
+<script>
+/* 本機找不到比賽影片時：用本機伺服器開網站就改播 YouTube 上的同一場；直接雙擊開檔就讓使用者自己選影片檔 */
+window.YT_IDS = { 9: "8E98Gpk-fOM", 31: "gJ_KHu0EC6I", 3: "eugfCRwSBJo", 13: "boQC4J4E1ZQ", 26: "RRI_k2KZgOM", 2: "-aOI9_JxoWc", 4: "y6QbtrTV-K0", 16: "5kS_a7vS5xI", 20: "4e3JJ4rvT3Q", 8: "32j2Tg64Zbg" };
+window.ytFallback = function (V, box, note, id, msg, muted) {
+  if (!V || !id) return;
+  let tried = false;
+  const stop = el => el.addEventListener("click", e => e.stopPropagation());
+  function picker(text) {
+    note.hidden = false;
+    note.innerHTML = `<div><b>${msg.title}</b><span>${text}</span><div class="ytbtns"><label class="ytbtn">${msg.pick}<input type="file" accept="video/*" hidden></label><a class="ytbtn" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${msg.watch}</a></div></div>`;
+    note.querySelectorAll(".ytbtn").forEach(stop);
+    note.querySelector("input").onchange = e => { const f = e.target.files[0]; if (f) V.src = URL.createObjectURL(f); };
+  }
+  function loadApi() {
+    if (window.YT && YT.Player) return Promise.resolve();
+    return new Promise((ok, no) => {
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { prev && prev(); ok(); };
+      const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; s.onerror = no; document.head.appendChild(s);
+    });
+  }
+  function useYouTube() {
+    note.hidden = false; note.innerHTML = `<div><b>${msg.loading}</b></div>`;
+    const host = document.createElement("div"); host.className = "ythost"; const slot = document.createElement("div"); host.appendChild(slot); box.insertBefore(host, box.firstChild);
+    let p = null, rate = 1, want = false, live = false;
+    const fail = () => {
+      clearTimeout(timer); host.remove();
+      if (live) { live = false; ["currentTime", "playbackRate", "readyState", "paused", "play", "pause"].forEach(k => delete V[k]); V.style.visibility = ""; V.dispatchEvent(new Event("error")); }
+      picker(msg.fail);
+    };
+    const timer = setTimeout(() => { if (!live) fail(); }, 12000);
+    const ready = () => {
+      clearTimeout(timer); live = true; if (muted) p.mute();
+      Object.defineProperty(V, "currentTime", { configurable: true, get: () => p.getCurrentTime() || 0, set: t => { p.seekTo(t, true); setTimeout(() => V.dispatchEvent(new Event("seeked")), 150); } });
+      Object.defineProperty(V, "playbackRate", { configurable: true, get: () => rate, set: r => { rate = r; p.setPlaybackRate(r); } });
+      Object.defineProperty(V, "readyState", { configurable: true, get: () => 4 });
+      Object.defineProperty(V, "paused", { configurable: true, get: () => !want });
+      V.play = () => { want = true; p.setPlaybackRate(rate); p.playVideo(); return Promise.resolve(); };
+      V.pause = () => { want = false; p.pauseVideo(); };
+      V.style.visibility = "hidden"; note.hidden = true;
+      V.dispatchEvent(new Event("loadedmetadata")); V.dispatchEvent(new Event("loadeddata"));
+    };
+    loadApi().then(() => {
+      p = new YT.Player(slot, { videoId: id, width: "100%", height: "100%",
+        playerVars: { controls: 0, rel: 0, playsinline: 1, disablekb: 1, fs: 0, iv_load_policy: 3, origin: location.origin },
+        events: { onReady: ready, onError: fail,
+          onStateChange: e => { if (e.data === 1 && !want) p.pauseVideo(); if (e.data === 2 || e.data === 1) V.dispatchEvent(new Event("seeked")); } } });
+    }).catch(fail);
+  }
+  V.addEventListener("error", () => {
+    if (tried) return; tried = true;
+    if (/^https?:$/.test(location.protocol)) useYouTube(); else picker(msg.file);
+  });
+};
+</script>
 </head>
 <body>
 <div class="top"><div class="top-in">
@@ -491,9 +548,9 @@ const T = {
   zh: {
     unmatched:"標註沒有這個 rally", hitConf:"擊球偵測信心", hitPos:"擊球位置誤差（中位數）", typeDet:"偵測到的拍・球種正確率", hitCount:"偵測到的擊球 / 標註", rallyCount:"偵測到的 rally / 標註",
     c5n:"沒有追到羽球也做得到：從整場球員姿勢算出每位球員的手腕揮動速度，用 GBDT 學「這一刻是不是擊球」，擊球者必須輪流，兩拍間隔超過 2.5 秒就切成下一個 rally。偵測器以「局」做 2-fold 交叉（第 1 局訓練→測第 2 局，反之亦然），參數只用第 1 局挑。容許誤差 ±6 幀（0.24 秒）。球種正確率比用標註位置時低，因為落點改用「接球者位置」估計、飛行時間也有偵測誤差。",
-    matchPick:"選擇比賽", c7t:"換一場比賽還準嗎", c7l:"擊球偵測器只用第 9 場訓練，直接套到沒看過的比賽上，再和該場標註比對。", c7same:"同一場（以局交叉驗證）", c7cross:"沒看過的比賽", c7n:"第 {m} 場是 30 fps，±6 幀只有 0.20 秒，比第 9 場（25 fps）的 0.24 秒嚴格；用同樣 0.24 秒的容許誤差，第 {m} 場擊球 F1 是 {f}%。擊球者判斷幾乎沒掉，掉最多的是擊球時間點和球種：偵測器只看過一場比賽，而且特徵以「幀」為單位，換成不同幀率和鏡頭的影片就會有落差。", heat:"熱區", heatHow:"整場站位：上半場是 {a}、下半場是 {b}（換邊的局已翻回來）", heatLess:"少", heatMore:"久", run:"{p} 跑動", avgGap:"平均擊球間隔", fastest:"最快一拍", conf2:"信心", rallyLen:"拍數・時長",
+    matchPick:"選擇比賽", c7t:"換一場比賽還準嗎", c7l:"擊球偵測器只用訓練比賽訓練，參數固定後直接套到沒看過的測試比賽上，再和該場標註比對。", c7same:"訓練比賽（以局交叉驗證）", c7cross:"測試比賽（沒看過）", c7n:"測試比賽是 30 fps，±6 幀只有 0.20 秒，比訓練比賽（25 fps）的 0.24 秒嚴格；用同樣 0.24 秒的容許誤差，測試比賽的擊球 F1 是 {f}%。擊球者判斷幾乎沒掉，掉最多的是擊球時間點和球種：偵測器只看過一場比賽，而且特徵以「幀」為單位，換成不同幀率和鏡頭的影片就會有落差。", heat:"熱區", heatHow:"整場站位：上半場是 {a}、下半場是 {b}（換邊的局已翻回來）", heatLess:"少", heatMore:"久", run:"{p} 跑動", avgGap:"平均擊球間隔", fastest:"最快一拍", conf2:"信心", rallyLen:"拍數・時長",
     tabReplay:"回放", tabResults:"實驗結果", rallies:"Rally 列表", set:"第 {n} 局", wormCap:"比分走勢：往上是 {a} 領先，往下是 {b} 領先",
-    noVideoT:"找不到比賽影片", noVideoD:"把影片放到下面這個位置，就能和俯視球場同步播放；沒有影片時球場圖照樣能播。",
+    noVideoT:"找不到比賽影片", ytLoad:"本機沒有影片，改從 YouTube 載入同一場比賽…", ytFail:"YouTube 播放器沒辦法在這裡播放。可以選擇電腦上的影片檔，或到 YouTube 觀看。", ytFile:"直接打開檔案時 YouTube 不允許嵌入播放。請改用「開啟網站.bat」打開網站，或選擇電腦上的影片檔。", ytPick:"選擇影片檔", ytWatch:"到 YouTube 觀看", noVideoD:"把影片放到下面這個位置，就能和俯視球場同步播放；沒有影片時球場圖照樣能播。",
     ovToggle:"偵測標記", ovHint:"影片上的圓圈是系統偵測到的球員位置",
     playRally:"播放這個 rally", pause:"暫停", prev:"上一拍", next:"下一拍", prevStroke:"上一拍", nextStroke:"下一拍",
     thisStroke:"這一拍", keysHint:"空白鍵播放・← → 換拍", pickStroke:"點上方時間軸的任一拍，或按播放。",
@@ -525,9 +582,9 @@ const T = {
   en: {
     unmatched:"No labelled rally", hitConf:"Hit confidence", hitPos:"Hit position error (median)", typeDet:"Shot accuracy on detected hits", hitCount:"Detected hits / labelled", rallyCount:"Detected rallies / labelled",
     c5n:"Done without tracking the shuttle: each player's wrist speed comes from whole-match pose, a GBDT learns whether a moment is a hit, hitters must alternate, and a gap over 2.5 s starts a new rally. The detector is 2-fold cross-validated by set (train on set 1 → test set 2 and vice versa); parameters were chosen on set 1 only. Tolerance ±6 frames (0.24 s). Shot accuracy is lower than with labelled positions because landing spots are estimated from the receiver's position and flight times carry detection error.",
-    matchPick:"Choose match", c7t:"Does it hold on another match?", c7l:"The hit detector is trained on match 9 only, then run unchanged on a match it has never seen and compared with that match’s labels.", c7same:"same match (cross-validated by set)", c7cross:"unseen match", c7n:"Match {m} runs at 30 fps, so ±6 frames is only 0.20 s, stricter than match 9’s 0.24 s at 25 fps. With the same 0.24 s window, hit F1 on match {m} is {f}%. Hitter accuracy barely drops; hit timing and stroke type drop most. The detector has seen one match, and its features count frames, so a different frame rate and camera costs accuracy.", heat:"HEAT", heatHow:"Where each player stood all match: top half {a}, bottom half {b} (sides flipped back)", heatLess:"rare", heatMore:"often", run:"{p} ran", avgGap:"Avg hit interval", fastest:"Fastest shot", conf2:"CONF", rallyLen:"Strokes · length",
+    matchPick:"Choose match", c7t:"Does it hold on another match?", c7l:"The hit detector is trained on the training match only, then run unchanged on a test match it has never seen and compared with that match’s labels.", c7same:"training match (cross-validated by set)", c7cross:"test match (unseen)", c7n:"The test match runs at 30 fps, so ±6 frames is only 0.20 s, stricter than the training match’s 0.24 s at 25 fps. With the same 0.24 s window, hit F1 on the test match is {f}%. Hitter accuracy barely drops; hit timing and stroke type drop most. The detector has seen one match, and its features count frames, so a different frame rate and camera costs accuracy.", heat:"HEAT", heatHow:"Where each player stood all match: top half {a}, bottom half {b} (sides flipped back)", heatLess:"rare", heatMore:"often", run:"{p} ran", avgGap:"Avg hit interval", fastest:"Fastest shot", conf2:"CONF", rallyLen:"Strokes · length",
     tabReplay:"Replay", tabResults:"Results", rallies:"Rallies", set:"Set {n}", wormCap:"Score flow: up means {a} leads, down means {b} leads",
-    noVideoT:"Match video not found", noVideoD:"Put the video at the path below to sync it with the court view. Without it, the court view still plays.",
+    noVideoT:"Match video not found", ytLoad:"No local video, loading the same match from YouTube…", ytFail:"The YouTube player can't play here. Pick the video file on your computer, or watch it on YouTube.", ytFile:"YouTube won't play inside a page opened as a file. Open the site with 開啟網站.bat, or pick the video file on your computer.", ytPick:"Choose video file", ytWatch:"Watch on YouTube", noVideoD:"Put the video at the path below to sync it with the court view. Without it, the court view still plays.",
     ovToggle:"Detections", ovHint:"Rings on the video are the detected player positions",
     playRally:"Play rally", pause:"Pause", prev:"Prev", next:"Next", prevStroke:"Previous stroke", nextStroke:"Next stroke",
     thisStroke:"This stroke", keysHint:"Space to play · ← → to step", pickStroke:"Pick a stroke on the timeline above, or press play.",
@@ -587,7 +644,7 @@ function applyText() {
   $("#pA").textContent = pname("A"); $("#pB").textContent = pname("B");
   $("#pA").dataset.text = pname("A"); $("#pB").dataset.text = pname("B");
   { const ev = (R.pipeline || {})[String(M.id)] || M.eval, pz = R.pose;
-    const items = [`<b>SYS.ONLINE</b>`, `MATCH <i>#${String(M.id).padStart(2, "0")}</i>`, `${M.tournament.toUpperCase()}`, `FPS <i>${M.fps}</i>`,
+    const items = [`<b>SYS.ONLINE</b>`, `MATCH <i>${M.id == 9 ? "TRAIN" : "TEST"}</i>`, `${M.tournament.toUpperCase()}`, `FPS <i>${M.fps}</i>`,
       ev ? `HIT.DET F1 <i>${ev.hit.f1.toFixed(3)}</i>` : "", ev ? `RALLY P/R <i>${ev.rally.precision.toFixed(2)}/${ev.rally.recall.toFixed(2)}</i>` : "",
       ev ? `HITTER.ACC <i>${(ev.hitter_accuracy * 100).toFixed(1)}%</i>` : "", pz ? `POSE+TRAJ F1 <em>${pz["pose+traj"].f1_mean.toFixed(3)}</em>` : "",
       `MODEL <i>${(M.model && M.model.en || "").toUpperCase()}</i>`, `<b>// TEAM 13</b>`, `0x${(M.id * 48879).toString(16).toUpperCase()}`];
@@ -896,6 +953,7 @@ function drawOverlay() {
 /* ---------------- clock (video if present, else internal) ---------------- */
 const video = $("#video");
 video.src = M.video; $("#vpath").textContent = "Final Project/videos/" + M.video.split("/").pop();
+ytFallback(video, video.parentElement, $("#novideo"), (window.YT_IDS || {})[M.id], { title: t("noVideoT"), loading: t("ytLoad"), fail: t("ytFail"), file: t("ytFile"), pick: t("ytPick"), watch: t("ytWatch") }, false);
 video.addEventListener("loadedmetadata", () => { hasVideo = true; $("#novideo").hidden = true; video.playbackRate = rate; if (cur) seek(cur.start); });
 video.addEventListener("error", () => { hasVideo = false; $("#novideo").hidden = false; });
 const now = () => hasVideo ? video.currentTime : clockT;
@@ -1040,8 +1098,8 @@ function buildResults() {
   if (xm.length) {
     h += `<section class="card rcard wide"><h3>${t("c7t")}</h3><p class="lead">${t("c7l")}</p>
       <table><thead><tr><th>${t("matches")}</th><th>${t("hitF1")}</th><th>${t("hitErr")}</th><th>${t("hitterAcc")}</th><th>${t("rallyPR")}</th><th>${t("typeDet")}</th></tr></thead><tbody>
-      ${ev ? `<tr><td>9 · ${t("c7same")}</td><td class="num">${(ev.hit.f1 * 100).toFixed(0)}%</td><td class="num">${ev.hit.mean_abs_time_err_ms.toFixed(0)} ms</td><td class="num">${(ev.hitter_accuracy * 100).toFixed(0)}%</td><td class="num">${(ev.rally.precision * 100).toFixed(0)}% / ${(ev.rally.recall * 100).toFixed(0)}%</td><td class="num">${ev.type_accuracy_on_detected != null ? (ev.type_accuracy_on_detected * 100).toFixed(0) + "%" : "—"}</td></tr>` : ""}
-      ${xm.map(([k, e]) => `<tr><td>${k} · ${t("c7cross")}</td><td class="num">${(e.hit.f1 * 100).toFixed(0)}%</td><td class="num">${e.hit.mean_abs_time_err_ms != null ? e.hit.mean_abs_time_err_ms.toFixed(0) + " ms" : "—"}</td><td class="num">${(e.hitter_accuracy * 100).toFixed(0)}%</td><td class="num">${(e.rally.precision * 100).toFixed(0)}% / ${(e.rally.recall * 100).toFixed(0)}%</td><td class="num">${e.type_accuracy_on_detected != null ? (e.type_accuracy_on_detected * 100).toFixed(0) + "%" : "—"}</td></tr>`).join("")}
+      ${ev ? `<tr><td>${t("c7same")}</td><td class="num">${(ev.hit.f1 * 100).toFixed(0)}%</td><td class="num">${ev.hit.mean_abs_time_err_ms.toFixed(0)} ms</td><td class="num">${(ev.hitter_accuracy * 100).toFixed(0)}%</td><td class="num">${(ev.rally.precision * 100).toFixed(0)}% / ${(ev.rally.recall * 100).toFixed(0)}%</td><td class="num">${ev.type_accuracy_on_detected != null ? (ev.type_accuracy_on_detected * 100).toFixed(0) + "%" : "—"}</td></tr>` : ""}
+      ${xm.map(([k, e]) => `<tr><td>${t("c7cross")}</td><td class="num">${(e.hit.f1 * 100).toFixed(0)}%</td><td class="num">${e.hit.mean_abs_time_err_ms != null ? e.hit.mean_abs_time_err_ms.toFixed(0) + " ms" : "—"}</td><td class="num">${(e.hitter_accuracy * 100).toFixed(0)}%</td><td class="num">${(e.rally.precision * 100).toFixed(0)}% / ${(e.rally.recall * 100).toFixed(0)}%</td><td class="num">${e.type_accuracy_on_detected != null ? (e.type_accuracy_on_detected * 100).toFixed(0) + "%" : "—"}</td></tr>`).join("")}
       </tbody></table>${xm.filter(([, e]) => e.hit_same_time_tolerance).map(([k, e]) => `<div class="callout">${t("c7n", { m: k, f: (e.hit_same_time_tolerance.f1 * 100).toFixed(0) })}</div>`).join("")}</section>`;
   }
   h += `<section class="card rcard wide"><h3>${t("c6t")}</h3><p class="lead">${t("c6l")}</p><div class="kpis">

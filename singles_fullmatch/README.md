@@ -21,7 +21,17 @@
 | 回放網站（霓虹風格） | `web/index.html` | 回放／實驗結果／雙打逐拍三個分頁，中英切換 |
 | 組員風格版 | `web/detector.html` | 同樣內容，Badminton Detector 的美術風格 |
 
-單打影片不放進 Git（太大、有版權）。執行 `download_videos.bat` 或自行下載後放到 `singles_fullmatch/videos/9.mp4`、`videos/31.mp4`；沒有影片時，俯視圖和逐拍紀錄仍可使用。
+建議雙擊 `開啟網站.bat` 打開（需要 Python，會用 `serve.py` 開一個本機伺服器並打開瀏覽器）。
+
+單打影片不放進 Git（太大、有版權），網站找影片的順序：
+
+| 情況 | 網站怎麼做 |
+|---|---|
+| `singles_fullmatch/videos/9.mp4`、`31.mp4` 存在 | 播本機影片（可用 `download_videos.bat` 下載） |
+| 沒有影片，用 `開啟網站.bat` 打開 | 自動改播 YouTube 上的同一場比賽，偵測標記照常疊在畫面上（需要網路） |
+| 沒有影片，直接雙擊 html 打開 | YouTube 不允許從本機檔案嵌入，畫面會出現「選擇影片檔」和「到 YouTube 觀看」按鈕 |
+
+沒有影片時，俯視圖和逐拍紀錄仍可使用。
 
 ## 資料夾
 

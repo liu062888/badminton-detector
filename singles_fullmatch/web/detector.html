@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Badminton Detector · 第 13 組羽球影片分析</title>
 <style>
 :root{color-scheme:dark;--bg:#081116;--ink:#f1f6f6;--muted:#9aafb8;--line:#25363f;--panel:#101e26;--lime:#d3f973;--a:#f5a56a;--b:#64dbed;--bad:#ff8f8f}
@@ -63,7 +63,7 @@ input{accent-color:var(--lime)}
 .lower{margin:16px 0;grid-template-columns:1.3fr 1fr}
 .lower .panel,.explain{padding:20px 22px}
 .shots>.row,.detail>.row{margin-bottom:13px}
-.list{max-height:420px;overflow:auto;scrollbar-color:var(--line) transparent}
+.list{max-height:600px;overflow:auto;scrollbar-color:var(--line) transparent}
 .item{display:grid;align-items:center;grid-template-columns:32px 64px 84px 1fr auto;gap:10px;text-align:left;padding:11px;width:100%;border:1px solid transparent;border-top-color:var(--line);border-radius:0;background:none}
 .item.selected{background:#1d333b;border:1px solid #455c62;border-radius:7px}
 .item.selected .num{color:var(--lime)}
@@ -96,7 +96,102 @@ tr.hl td{color:var(--lime);font-weight:700}
 .hbars{margin-top:8px}.hbars .forecast span{width:120px}
 @media(max-width:900px){.wrap{padding:0 16px}.mainGrid{grid-template-columns:minmax(0,1fr) 185px;gap:9px}.lower,.rgrid{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.subbrand{display:none}}
 @media(max-width:660px){.mainGrid{display:block}.map{margin-top:12px;height:300px}.headline,.switch{flex-wrap:wrap}.item{grid-template-columns:24px 54px 70px 1fr auto;padding:10px 4px;gap:5px}header .seg button{padding:7px 9px;font-size:13px}.brand{font-size:20px}}
+.forecast.actual>span:first-child{color:var(--bad);font-weight:700}.forecast.actual.hit>span:first-child{color:var(--lime)}.nverdict{margin:4px 0 10px}.kicker{margin:10px 0 -4px;color:var(--muted);font-size:13px}
+.ythost{position:absolute;inset:0}.ythost iframe{width:100%;height:100%;border:0;pointer-events:none;display:block}.ytbtns{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}.ytbtn{cursor:pointer;padding:8px 14px;border:1px solid var(--lime);border-radius:8px;color:var(--lime);text-decoration:none;font-size:13px;background:#0b1820}.ytbtn:hover{background:#13262f}
+
+/* 字放大、重點更明顯 */
+body{font-size:17px}
+button,select{font-size:16px}
+small,.mono,.num{font-size:14px}
+.headline small{font-size:13px}
+h1{font-size:clamp(26px,3.2vw,40px)}
+h2{font-size:22px;margin-bottom:6px}
+.sub{font-size:16px}
+.seg button{padding:9px 20px}
+.tabs button{padding:8px 18px}
+.chips button{font-size:15px;padding:6px 11px}.chips button i{font-size:12px}
+.switch label,.side,.pill,#sDet,#dDet{font-size:15px}
+.side b{font-size:18px}.side span{font-size:16px;white-space:nowrap}
+.player select{font-size:15px}
+.item{grid-template-columns:38px 74px 100px 1fr auto;padding:13px 11px}
+.item b{font-size:19px}.item em{font-size:15px}.item .who{font-size:16px}
+.item .ok,.item .no{font-size:20px;font-weight:700}
+.detail h2,.shots h2{font-size:22px}
+.detail p,.explain p{font-size:16px}
+.detail .large{font-size:36px;margin:2px 0 6px;letter-spacing:.5px}
+.detail .large .mono{font-size:22px!important;font-weight:700}
+.detail p.verdict{font-size:20px;font-weight:700;margin:6px 0 4px}
+.detail p.lbl{margin-top:16px;color:var(--muted);font-size:15px}
+.kicker{font-size:16px;margin:12px 0 -2px}
+.nverdict{font-size:18px}
+.forecast{font-size:16px;margin:9px 0}.forecast span{width:120px}.forecast .mono{width:56px;font-size:15px}
+.bar,.bar i{height:8px}
+.facts b{font-size:18px;line-height:1.35}.facts small{font-size:13px}
+.explain p{color:#c6d6dc}
+summary{font-size:17px}
+footer{font-size:14px}
+.kpi small{font-size:15px}.kpi .v{font-size:46px;color:var(--lime)}.kpi .v small{font-size:20px;color:var(--lime)}
+table{font-size:17px}th{font-size:14.5px}td{padding:11px 10px}
+tr.hl td{font-size:19px}
+.note{font-size:15px;color:var(--muted);margin-top:4px}
+.key{font-size:19px;margin-top:14px;color:var(--ink);line-height:1.5}.key b{color:var(--lime)}
+.ytbtn{font-size:15px}.novid{font-size:16px}.novid b{font-size:19px}
 </style>
+<script>
+/* 本機找不到比賽影片時：用本機伺服器開網站就改播 YouTube 上的同一場；直接雙擊開檔就讓使用者自己選影片檔 */
+window.YT_IDS = { 9: "8E98Gpk-fOM", 31: "gJ_KHu0EC6I", 3: "eugfCRwSBJo", 13: "boQC4J4E1ZQ", 26: "RRI_k2KZgOM", 2: "-aOI9_JxoWc", 4: "y6QbtrTV-K0", 16: "5kS_a7vS5xI", 20: "4e3JJ4rvT3Q", 8: "32j2Tg64Zbg" };
+window.ytFallback = function (V, box, note, id, msg, muted) {
+  if (!V || !id) return;
+  let tried = false;
+  const stop = el => el.addEventListener("click", e => e.stopPropagation());
+  function picker(text) {
+    note.hidden = false;
+    note.innerHTML = `<div><b>${msg.title}</b><span>${text}</span><div class="ytbtns"><label class="ytbtn">${msg.pick}<input type="file" accept="video/*" hidden></label><a class="ytbtn" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${msg.watch}</a></div></div>`;
+    note.querySelectorAll(".ytbtn").forEach(stop);
+    note.querySelector("input").onchange = e => { const f = e.target.files[0]; if (f) V.src = URL.createObjectURL(f); };
+  }
+  function loadApi() {
+    if (window.YT && YT.Player) return Promise.resolve();
+    return new Promise((ok, no) => {
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { prev && prev(); ok(); };
+      const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; s.onerror = no; document.head.appendChild(s);
+    });
+  }
+  function useYouTube() {
+    note.hidden = false; note.innerHTML = `<div><b>${msg.loading}</b></div>`;
+    const host = document.createElement("div"); host.className = "ythost"; const slot = document.createElement("div"); host.appendChild(slot); box.insertBefore(host, box.firstChild);
+    let p = null, rate = 1, want = false, live = false;
+    const fail = () => {
+      clearTimeout(timer); host.remove();
+      if (live) { live = false; ["currentTime", "playbackRate", "readyState", "paused", "play", "pause"].forEach(k => delete V[k]); V.style.visibility = ""; V.dispatchEvent(new Event("error")); }
+      picker(msg.fail);
+    };
+    const timer = setTimeout(() => { if (!live) fail(); }, 12000);
+    const ready = () => {
+      clearTimeout(timer); live = true; if (muted) p.mute();
+      Object.defineProperty(V, "currentTime", { configurable: true, get: () => p.getCurrentTime() || 0, set: t => { p.seekTo(t, true); setTimeout(() => V.dispatchEvent(new Event("seeked")), 150); } });
+      Object.defineProperty(V, "playbackRate", { configurable: true, get: () => rate, set: r => { rate = r; p.setPlaybackRate(r); } });
+      Object.defineProperty(V, "readyState", { configurable: true, get: () => 4 });
+      Object.defineProperty(V, "paused", { configurable: true, get: () => !want });
+      V.play = () => { want = true; p.setPlaybackRate(rate); p.playVideo(); return Promise.resolve(); };
+      V.pause = () => { want = false; p.pauseVideo(); };
+      V.style.visibility = "hidden"; note.hidden = true;
+      V.dispatchEvent(new Event("loadedmetadata")); V.dispatchEvent(new Event("loadeddata"));
+    };
+    loadApi().then(() => {
+      p = new YT.Player(slot, { videoId: id, width: "100%", height: "100%",
+        playerVars: { controls: 0, rel: 0, playsinline: 1, disablekb: 1, fs: 0, iv_load_policy: 3, origin: location.origin },
+        events: { onReady: ready, onError: fail,
+          onStateChange: e => { if (e.data === 1 && !want) p.pauseVideo(); if (e.data === 2 || e.data === 1) V.dispatchEvent(new Event("seeked")); } } });
+    }).catch(fail);
+  }
+  V.addEventListener("error", () => {
+    if (tried) return; tried = true;
+    if (/^https?:$/.test(location.protocol)) useYouTube(); else picker(msg.file);
+  });
+};
+</script>
 </head>
 <body>
 <header><div class="wrap row">
@@ -130,8 +225,8 @@ tr.hl td{color:var(--lime);font-weight:700}
 <article class="panel detail"><div class="row"><h2 id="sShot">本拍分析</h2><div class="flex"></div><small id="sOrigin"></small></div>
 <div id="sVerdict"><p>點選左邊任一拍，或按播放。</p></div><div class="suggest" id="sSuggest" hidden></div></article></section>
 <details class="explain panel"><summary>如何讀懂這些結果</summary>
-<p>整場比賽的擊球時間、擊球者和站位都由系統自己偵測：用 YOLO 找出兩位選手的關節，再用手腕速度判斷誰在什麼時候擊球，不需要追蹤羽球。影片上的圓圈是偵測到的腳點，俯視圖用球場四角把腳點換算成公尺。</p>
-<p>球種由軌跡模型判斷，有標註的拍會標出和標註是否一致；第一拍依規則判為發球。第 31 場完全沒有用來訓練擊球偵測器，是跨比賽測試。</p>
+<p>擊球時間、擊球者和站位都由系統偵測：用手腕速度判斷誰在什麼時候擊球，不追蹤羽球。</p>
+<p>✓ / ✕ 是模型判斷的球種和標註是否一致；沒有符號代表這一拍對不到標註。</p>
 <p>空白鍵播放，左右鍵切換擊球。</p>
 </details>
 </div>
@@ -159,15 +254,15 @@ tr.hl td{color:var(--lime);font-weight:700}
 <article class="panel detail"><div class="row"><h2 id="dShot">本拍分析</h2><div class="flex"></div><small id="dOrigin"></small></div>
 <div id="dVerdict"><p>點選左邊任一拍，或按播放。</p></div><div class="suggest" id="dSuggest" hidden></div></article></section>
 <details class="explain panel"><summary>如何讀懂這些結果</summary>
-<p>黃色線段是羽球在影片中的二維移動（TrackNetV3）。俯視圖只投影球員腳點，跳起時的位置可能偏移。A1、A2 是印尼隊（近場），B1、B2 是日本隊（遠場），每段重新編號，隊友交叉時編號可能互換。</p>
-<p>逐格複核：使用判讀的擊球時間與擊球者，看分類器判的球種。自動偵測：時間、擊球者、球種都由系統自己找，虛線是漏抓的拍。參考答案由 AI 協助逐格判讀，未經獨立複核。</p>
-<p>下一拍顯示單打資料訓練的條件機率，不代表勝率或最佳戰術。空白鍵播放，左右鍵切換擊球。</p>
+<p>黃線是羽球軌跡（TrackNetV3）。A1、A2 是印尼隊，B1、B2 是日本隊。</p>
+<p>逐格複核：用判讀好的擊球時間，只看球種。自動偵測：全部由系統自己找。</p>
+<p>空白鍵播放，左右鍵切換擊球。</p>
 </details>
 </div>
 
 <!-- ================= 實驗結果 ================= -->
 <div class="view" id="v-results" hidden>
-<section class="headline row"><div><small>TEAM 13　 /　 EXPERIMENTS</small><h1>實驗結果</h1><p class="sub">兩套實作的結果合併：球種分類、整場擊球偵測、跨比賽測試、下一拍預測、雙打實測</p></div></section>
+<section class="headline row"><div><small>TEAM 13　 /　 EXPERIMENTS</small><h1>實驗結果</h1></div></section>
 <div id="results"></div>
 </div>
 
@@ -233,13 +328,26 @@ function Replay(P, src) {
     $(P + "Shot").textContent = `第 ${i + 1} 拍分析`; $(P + "Origin").textContent = q.origin || "";
     const v = q.status === "ok" ? `<span class="ok">✓ 和參考答案一致</span>` : q.status === "bad" ? `<span class="no">✕ 參考答案：${q.ref}</span>`
       : q.status === "missed" ? `<span class="no">✕ 漏抓：系統沒偵測到這一拍</span>` : q.status === "fa" ? `<span class="no">✕ 誤報：參考答案沒有這一拍</span>` : q.status === "hitter" ? `<span class="no">✕ 擊球者錯：應為 ${q.refWho}</span>` : `<span class="mono">${q.noRef || "沒有可比對的標註"}</span>`;
-    const bars = (q.probs || []).map(([n, p]) => `<div class="forecast"><span>${n}</span><div class="bar"><i style="width:${(p * 100).toFixed(1)}%"></i></div><span class="mono">${pct(p)}</span></div>`).join("");
-    $(P + "Verdict").innerHTML = `<p><b style="color:${COL[q.team]}">${q.who}</b>　<span class="mono">${(q.t - seg.t0).toFixed(2)} s</span></p>
-      <div class="large">${q.name}${q.conf != null ? ` <span class="mono" style="font-size:14px;color:var(--lime)">${pct(q.conf)}</span>` : ""}</div><p>${v}</p>
-      ${bars ? `<p style="margin-top:12px">模型的前三個選擇</p>${bars}` : ""}
-      ${q.facts ? `<div class="facts">${q.facts.map(([k, x]) => `<div><small>${k}</small><b>${x}</b></div>`).join("")}</div>` : ""}`;
-    if (q.next) { $(P + "Suggest").hidden = false; $(P + "Suggest").innerHTML = `<p>預測對手下一拍</p>${q.next.map(([n, p]) => `<div class="forecast"><span>${n}</span><div class="bar"><i style="width:${(p * 100).toFixed(1)}%"></i></div><span class="mono">${pct(p)}</span></div>`).join("")}`; }
-    else $(P + "Suggest").hidden = true;
+    const bar = (n, p, cls = "") => `<div class="forecast${cls}"><span>${n}</span><div class="bar"><i style="width:${(p * 100).toFixed(1)}%"></i></div><span class="mono">${pct(p)}</span></div>`;
+    const head = `<p><b style="color:${COL[q.team]}">${q.who}</b>　<span class="mono">${(q.t - seg.t0).toFixed(2)} s</span></p>`;
+    const big = (name, p) => `<div class="large">${name}${p != null ? ` <span class="mono" style="font-size:14px;color:var(--lime)">${pct(p)}</span>` : ""}</div>`;
+    const bars = (q.probs || []).map(([n, p]) => bar(n, p)).join("");
+    const facts = q.facts ? `<div class="facts">${q.facts.map(([k, x]) => `<div><small>${k}</small><b>${x}</b></div>`).join("")}</div>` : "";
+    const pv = seg.shots[i - 1], act = q.ref && q.status !== "none" && q.status !== "fa" ? q.ref : null;
+    if (pv && pv.next && pv.next.length) {
+      // 上：上一拍對這一拍的預測（大標＝預測第 1 名）；下：模型判斷這一拍的球種
+      const rk = act ? pv.next.findIndex(([n]) => n === act) + 1 : 0;
+      const nv = !act ? `<span class="mono">這一拍沒有參考答案，無法判斷有沒有猜中</span>`
+        : rk === 1 ? `<span class="ok">✓ 猜中：這一拍就是${act}</span>`
+        : `<span class="no">✕ 沒猜中：這一拍是${act}，${rk ? `預測只排第 ${rk} 名` : "預測的前三名都沒有"}</span>`;
+      $(P + "Verdict").innerHTML = `${head}<p class="kicker">上一拍預測這一拍</p>${big(pv.next[0][0], pv.next[0][1])}<p class="verdict">${nv}</p>
+        <p class="lbl">預測的前三名</p>${pv.next.map(([n, p]) => bar(n, p, n === act ? (rk === 1 ? " actual hit" : " actual") : "")).join("")}`;
+      $(P + "Suggest").hidden = false;
+      $(P + "Suggest").innerHTML = `<p>模型判斷這一拍</p><p class="nverdict"><b>${q.name}</b>${q.conf != null ? ` <span class="mono" style="color:var(--lime)">${pct(q.conf)}</span>` : ""}　${v}</p>${bars}${facts}`;
+    } else {
+      $(P + "Verdict").innerHTML = `${head}<p class="kicker">模型判斷這一拍</p>${big(q.name, q.conf)}<p class="verdict">${v}</p>${bars ? `<p class="lbl">模型的前三個選擇</p>${bars}` : ""}${facts}`;
+      $(P + "Suggest").hidden = true;
+    }
   }
   function step(i) { pause(); detail(i); seek(Math.max(seg.t0, seg.shots[i].t - 0.35)); }
   function seek(t) { clockT = t; if (hasV) V.currentTime = t; draw(); }
@@ -371,9 +479,9 @@ function singlesSeg(r) {
 function this_pos(keys, t) { return { A: interp(keys.A[0], keys.A[1], t), B: interp(keys.B[0], keys.B[1], t) }; }
 
 const S1 = Replay("s");
-$("sVideo").src = M.video ? M.video.replace(/^\.\.\//, "../") : ""; $("sPath").textContent = (M.video || "").replace("../", "Final Project/");
+$("sVideo").src = M.video ? M.video.replace(/^\.\.\//, "../") : ""; ytFallback($("sVideo"), $("sStage"), $("sNoVid"), (window.YT_IDS || {})[M.id], { title: "找不到本機的比賽影片", loading: "本機沒有影片，改從 YouTube 載入同一場比賽…", fail: "YouTube 播放器沒辦法在這裡播放。可以選擇你電腦上的影片檔，或到 YouTube 觀看。", file: "直接打開檔案時 YouTube 不允許嵌入播放。請改用「開啟網站.bat」打開網站，或選擇你電腦上的影片檔。", pick: "選擇影片檔", watch: "到 YouTube 觀看" }, true); $("sPath").textContent = (M.video || "").replace("../", "Final Project/");
 $("sTitle").textContent = M.title; $("sSub").textContent = `${M.tournament}・${D.rallies.length} 個 rally・${D.rallies.reduce((a, r) => a + r.strokes.length, 0)} 拍`;
-$("sMatch").innerHTML = (window.MATCH_LIST || []).map(m => `<button data-k="${m.key}" class="${m.key === window.SKEY ? "active" : ""}">第 ${m.key} 場</button>`).join("");
+$("sMatch").innerHTML = (window.MATCH_LIST || []).map(m => `<button data-k="${m.key}" class="${m.key === window.SKEY ? "active" : ""}">${m.key === "9" ? "訓練比賽" : "測試比賽"}</button>`).join("");
 $("sMatch").querySelectorAll("button").forEach(b => b.onclick = () => { if (b.dataset.k !== window.SKEY) location.search = "?m=" + b.dataset.k; });
 let curSet = 1, curRally = null;
 function sets() {
@@ -442,17 +550,17 @@ function results() {
   const f2 = x => x == null ? "—" : x.toFixed(3);
   let h = `<div class="kpis">
     <div class="panel kpi"><small>球種準確率（單打測試）</small><div class="v">85.6<small>%</small></div></div>
-    <div class="panel kpi"><small>整場擊球偵測 F1（第 9 場）</small><div class="v">0.745</div></div>
-    <div class="panel kpi"><small>換一場比賽（第 31 場）</small><div class="v">0.615</div></div>
-    <div class="panel kpi"><small>擊球者判斷（第 9／31 場）</small><div class="v">97<small>%</small> / 94<small>%</small></div></div></div>
+    <div class="panel kpi"><small>整場擊球偵測 F1（訓練比賽）</small><div class="v">0.745</div></div>
+    <div class="panel kpi"><small>換一場比賽（測試比賽）</small><div class="v">0.615</div></div>
+    <div class="panel kpi"><small>擊球者判斷（訓練 / 測試）</small><div class="v">97<small>%</small> / 94<small>%</small></div></div></div>
   <div class="rgrid">
-  <article class="panel"><h2>球種分類：姿勢＋軌跡最好</h2><p class="note">37 場單打按比賽切分，測試 7 場、6,002 拍；模型已知擊球時間。</p>
+  <article class="panel"><h2>球種分類：姿勢＋軌跡最好</h2><p class="note">測試 7 場、6,002 拍</p>
   ${tb(["輸入", "準確率", "Macro-F1"], [["多數類", "33.4%", "0.083"], ["只有姿勢", "64.9%", "0.662"], ["只有羽球軌跡", "79.9%", "0.767"], ["姿勢＋軌跡", "85.6%", "0.843"]], 3)}
-  <p class="note">第二套獨立實作（不同切分與模型，軌跡改用標註位置）：姿勢 0.470 → 位置 0.793 → 合併 0.826 Macro-F1，結論一致。</p></article>
-  <article class="panel"><h2>各類表現</h2><p class="note">平抽/推撲最難：179 拍誤判成高遠/挑球、119 拍誤判成網前球。</p>
+  <p class="note">另一套實作結論一致：合併 Macro-F1 0.826</p></article>
+  <article class="panel"><h2>各類表現</h2><p class="note">平抽/推撲最難，常被誤判成高遠/挑球</p>
   ${tb(["球種", "測試拍數", "F1"], [["發球", "435", "0.956"], ["網前球", "2,003", "0.926"], ["殺球", "735", "0.887"], ["高遠/挑球", "1,409", "0.869"], ["切球", "561", "0.799"], ["平抽/推撲", "859", "0.622"]], 5)}</article>
-  <article class="panel wide"><h2>擊球偵測：整場比賽，不追蹤羽球</h2><p class="note">只用兩位選手的手腕速度判斷誰在什麼時候擊球。第 9 場按局交叉驗證；偵測器只用第 9 場訓練，參數固定後直接用在從沒看過的第 31 場。</p>
-  ${tb(["指標", "第 9 場（同一場）", "第 31 場（沒看過）"], [
+  <article class="panel wide"><h2>擊球偵測：整場比賽，不追蹤羽球</h2><p class="note">只看手腕速度；只用訓練比賽訓練，測試比賽完全沒看過</p>
+  ${tb(["指標", "訓練比賽（以局交叉驗證）", "測試比賽（沒看過）"], [
       ["影片幀率", "25 fps", "30 fps"],
       ["擊球 F1（±0.24 秒）", "0.745", "0.615"],
       ["Precision / Recall", "0.736 / 0.754", "0.571 / 0.666"],
@@ -460,16 +568,16 @@ function results() {
       ["擊球者正確", "96.7%", "93.7%"],
       ["Rally 切分 P / R", "0.89 / 0.86", "0.75 / 0.76"],
       ["偵測到的拍上球種正確", "65.1%", "50.4%"]], 1)}
-  <p class="note">擊球者判斷換一場幾乎不掉；時間點和球種掉最多。偵測器只看過一場比賽，而且特徵以「幀」計算，30 fps 和 25 fps 的時間尺度不同。若用第 31 場自己的 ±6 幀（0.20 秒）計算，F1 是 0.561。</p></article>
+  <p class="key">換一場比賽，<b>擊球者幾乎不掉</b>；掉最多的是時間點和球種</p></article>
   <article class="panel"><h2>下一拍預測</h2>
   ${tb(["方法", "Top-1", "Top-3"], [["最常見球種", "35.8%", "76.5%"], ["Markov（前一拍）", "40.2%", "90.0%"], ["前 1～2 拍條件頻率", "50.6%", "95.4%"], ["前 3 拍＋站位（GBDT）", "48.7%", "96.4%"]], 2)}
-  <p class="note">兩套方法都顯示：知道最近一兩拍，第一猜就從三成多提高到一半左右。</p></article>
+  <p class="key">知道前一兩拍，第一猜從 <b>36%</b> 提高到 <b>51%</b></p></article>
   <article class="panel"><h2>雙打實測（4 段、1 場）</h2>
   ${tb(["條件", "拍數"], [["參考擊球", "14"], ["時間正確（±4 幀）", "11"], ["＋擊球者正確", "10"], ["＋球種正確", "6"], ["給定時間與人選後球種正確", "8"], ["陣型正確", "24 / 28"]], 3)}
-  <p class="note">參考答案由 AI 協助判讀、未經獨立複核，樣本太小，不能推估雙打準確率。</p></article>
+  <p class="note">只有 14 拍、未經獨立複核，不能推估準確率</p></article>
   <article class="panel"><h2>追蹤誤差有多重要</h2>
   ${tb(["同一個分類器的輸入", "Macro-F1"], [["原始軌跡", "0.843"], ["羽球加 18 px 雜訊", "0.797"], ["拿掉姿勢", "0.512"], ["拿掉羽球", "0.280"]], 1)}
-  <p class="note">分類器固定不變，只改輸入座標。羽球位置不準就會拉低分類表現。</p></article>
+  <p class="key">羽球位置不準，<b>球種就會判錯</b></p></article>
   <article class="panel"><h2>限制與下一步</h2>
   ${tb(["限制", "下一步"], [["擊球偵測只用 1 場訓練", "用多場訓練、特徵改以秒計算"], ["整場版軌跡用標註座標", "全面改用 TrackNetV3 偵測軌跡"], ["雙打只有 14 拍、未複核", "兩位標註者獨立標註更多雙打"], ["單打模型直接用在雙打", "量化並處理資料分布偏移"]])}</article>
   </div>`;

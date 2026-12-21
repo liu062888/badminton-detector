@@ -135,6 +135,6 @@ def short(n):
     w = n.split(); up = [x for x in w if x.isupper() and len(x) > 1]
     return up[0] if up else w[-1]
 if IN_SAMPLE: raise SystemExit("（訓練過的比賽，略過網站資料）")
-write_match_js(out, key, f"第 {MID} 場・{short(names['A'])} vs {short(names['B'])}（系統偵測・跨比賽）" if gt is not None else f"{title}（系統偵測）",
-               f"Match {MID} · {short(names['A'])} vs {short(names['B'])} (detected, cross-match)" if gt is not None else f"{title} (detected)", H=H)
+write_match_js(out, key, f"測試比賽・{short(names['A'])} vs {short(names['B'])}（系統偵測）" if gt is not None else f"{title}（系統偵測）",
+               f"Test match · {short(names['A'])} vs {short(names['B'])} (detected)" if gt is not None else f"{title} (detected)", H=H)
 print("已寫入 web/matches/" + key + ".js")
