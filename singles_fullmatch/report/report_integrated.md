@@ -187,8 +187,8 @@
 
 | 項目 | 位置 |
 |---|---|
-| 整場回放網站 | `web/index.html`、`web/detector.html`（建議用 `開啟網站.bat` 打開；沒有本機影片時改播 YouTube） |
-| 雙打逐拍回放 | 兩個網站的「雙打逐拍」分頁 |
+| 回放網站 | `web/detector.html`（Badminton Detector；用 `開啟網站.bat` 打開，沒有本機影片時改播 YouTube） |
+| 雙打逐拍回放 | 網站的「雙打逐拍」分頁 |
 | 簡報 | Slides 簡報「Badminton Detector — Team 13」（16 頁，英文投影片＋中文講稿） |
 
 ## 6. 限制

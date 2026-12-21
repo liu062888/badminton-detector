@@ -18,8 +18,8 @@
 
 | 網站 | 檔案 | 說明 |
 |---|---|---|
-| 回放網站（霓虹風格） | `web/index.html` | 回放／實驗結果／雙打逐拍三個分頁，中英切換 |
-| 組員風格版 | `web/detector.html` | 同樣內容，Badminton Detector 的美術風格 |
+| **Badminton Detector（主要網站）** | `web/detector.html` | 單打整場／雙打逐拍／實驗結果三個分頁 |
+| 霓虹風格版（舊版） | `web/index.html` | 同樣的資料，另一種美術風格，中英切換 |
 
 建議雙擊 `開啟網站.bat` 打開（需要 Python，會用 `serve.py` 開一個本機伺服器並打開瀏覽器）。
 

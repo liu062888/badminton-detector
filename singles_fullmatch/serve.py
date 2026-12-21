@@ -1,9 +1,9 @@
 """開一個本機網頁伺服器來看網站（支援影片拖曳時間軸），並自動打開瀏覽器。
-用法：python serve.py <網站根目錄> <要打開的頁面>"""
+用法：python serve.py <網站根目錄> <要打開的頁面，預設 web/detector.html>"""
 import http.server, os, re, socket, sys, threading, webbrowser
 
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
-PAGE = (sys.argv[2] if len(sys.argv) > 2 else "web/index.html").lstrip("/")
+PAGE = (sys.argv[2] if len(sys.argv) > 2 else "web/detector.html").lstrip("/")
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
