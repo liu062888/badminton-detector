@@ -1,0 +1,67 @@
+{
+  "model": "GBDT",
+  "A 原本": {
+    "val": {
+      "accuracy": 0.8705,
+      "macro_f1": 0.8765,
+      "n": 7951
+    },
+    "test": {
+      "accuracy": 0.8675,
+      "macro_f1": 0.866,
+      "n": 9437
+    },
+    "test_macro_f1_95ci_by_match": [
+      0.8446,
+      0.8801
+    ]
+  },
+  "B 拿掉落點": {
+    "val": {
+      "accuracy": 0.7612,
+      "macro_f1": 0.7732,
+      "n": 7951
+    },
+    "test": {
+      "accuracy": 0.7565,
+      "macro_f1": 0.7633,
+      "n": 9437
+    },
+    "test_macro_f1_95ci_by_match": [
+      0.7288,
+      0.785
+    ]
+  },
+  "C 原本＋單打位置特徵": {
+    "val": {
+      "accuracy": 0.8713,
+      "macro_f1": 0.8784,
+      "n": 7951
+    },
+    "test": {
+      "accuracy": 0.8699,
+      "macro_f1": 0.869,
+      "n": 9437
+    },
+    "test_macro_f1_95ci_by_match": [
+      0.8501,
+      0.8805
+    ]
+  },
+  "D 拿掉落點＋單打位置特徵": {
+    "val": {
+      "accuracy": 0.763,
+      "macro_f1": 0.7748,
+      "n": 7951
+    },
+    "test": {
+      "accuracy": 0.7546,
+      "macro_f1": 0.7608,
+      "n": 9437
+    },
+    "test_macro_f1_95ci_by_match": [
+      0.726,
+      0.781
+    ]
+  }
+}

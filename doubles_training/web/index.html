@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雙打 · Badminton Detector</title>
+<style>
+:root{color-scheme:dark;--bg:#081116;--ink:#f1f6f6;--muted:#9aafb8;--line:#25363f;--panel:#101e26;--lime:#d3f973;--a:#f5a56a;--b:#64dbed;--bad:#ff8f8f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif}
+button,select{font:inherit;font-size:14px;border:1px solid var(--line);background:#14252e;border-radius:8px;color:inherit;cursor:pointer;padding:8px 14px}
+button:hover,select:hover{border-color:#66818a;background:#233943}
+button:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible{outline:2px solid var(--lime)}
+a{color:var(--lime)}
+.wrap{max-width:1250px;margin:auto;padding:0 34px}
+.row{display:flex;align-items:center;gap:10px}.flex{flex:1}
+header{border-bottom:1px solid var(--line)}header .row{height:70px}
+.brand{letter-spacing:-1px;display:flex;align-items:center;gap:7px;font-size:25px;font-weight:750;text-decoration:none;color:white;white-space:nowrap}.brand svg{color:var(--lime)}
+.subbrand{border-left:1px solid #364650;padding-left:18px;margin-left:8px;color:#adc1ca;font-weight:500}
+.headline{margin:24px 0 20px}
+small,.mono,.num{font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.4px;color:var(--muted)}
+.headline small{color:var(--lime);font-weight:600;letter-spacing:1.8px;font-size:11px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(21px,2.6vw,31px);line-height:1.4;letter-spacing:.4px;margin-top:4px}
+h2{font-size:17px}h3{font-size:15px;margin:0 0 8px}strong{font-size:16px}
+.sub{font-size:13px;color:var(--muted);margin-top:2px}
+.seg{background:#0f1d24;border:1px solid var(--line);border-radius:10px;padding:4px;display:flex}
+.seg button{border:none;background:none;color:#adc1ca;padding:7px 17px}
+.seg button.active{background:#2b424d;color:white;font-weight:bold}
+.switch{margin-bottom:14px;gap:12px}
+.switch label,.side,.pill,#sDet,#dDet{font-size:13px;color:var(--muted)}
+input{accent-color:var(--lime)}
+.tabs{gap:7px;flex-wrap:wrap;display:flex}
+.tabs button{border-radius:6px;padding:7px 16px;background:transparent;color:#a8bbc4}
+.tabs button.active{background:var(--lime);color:#102014;border-color:var(--lime);font-weight:700}
+.chips{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;padding:2px 2px 6px;scrollbar-color:var(--line) transparent}
+.chips button{flex:none;border-radius:6px;padding:5px 10px;background:transparent;color:#a8bbc4;font-size:13px;line-height:1.25;text-align:left}
+.chips button i{display:block;font-style:normal;font:11px ui-monospace,Menlo,Consolas,monospace;color:var(--muted)}
+.chips button.active{background:var(--lime);color:#102014;border-color:var(--lime);font-weight:700}
+.chips button.active i{color:#2f4a1a}
+.mainGrid,.lower{display:grid;grid-template-columns:minmax(0,3fr) minmax(230px,1fr);gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.media{align-self:start}
+.stage{position:relative;aspect-ratio:16/9;cursor:pointer;background:#050b0e}
+.stage video,.stage canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
+.stage .big{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:62px;height:62px;line-height:30px;border-radius:50%;border:1px solid #ffffff70;background:#061117b8;font-size:22px;padding:0 0 0 4px;backdrop-filter:blur(5px)}
+.novid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--muted);font-size:14px}
+.novid b{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}
+.player{padding:10px 16px 12px}
+.player button{border:0;background:none;min-width:26px;padding:4px;color:#d0e0e7}
+.player .play{color:var(--lime);font-size:17px}
+.player select{padding:4px;font-size:13px}
+.ruler{height:6px;position:relative;background:#344750;margin:9px 4px 14px;border-radius:6px}
+.progress{position:absolute;inset:0 auto 0 0;background:#c2e976;border-radius:8px}
+.seek{position:absolute;inset:-9px 0;margin:0;height:24px;width:100%;background:transparent;appearance:none;-webkit-appearance:none;cursor:pointer}
+.seek::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;height:14px;width:14px;background:white;border-radius:50%;box-shadow:0 0 0 2px #152329}
+.dots i{position:absolute;top:-3px;width:3px;height:12px;border-radius:2px;background:white}
+.dots i.bad{background:var(--bad)}.dots i.miss{background:transparent;border:1px dashed var(--bad);width:5px}
+.map{padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-height:0;position:relative}
+.side{display:flex;align-items:center;gap:6px}.side b{font-size:15px}
+.side span{margin-left:auto;font-size:15px;font-weight:600}
+.a{color:var(--a)}.b{color:var(--b)}
+.map canvas{height:0;flex:1;min-height:110px;width:100%;object-fit:contain}
+.lower{margin:16px 0;grid-template-columns:1.3fr 1fr}
+.lower .panel,.explain{padding:20px 22px}
+.shots>.row,.detail>.row{margin-bottom:13px}
+.list{max-height:600px;overflow:auto;scrollbar-color:var(--line) transparent}
+.item{display:grid;align-items:center;grid-template-columns:32px 64px 84px 1fr auto;gap:10px;text-align:left;padding:11px;width:100%;border:1px solid transparent;border-top-color:var(--line);border-radius:0;background:none}
+.item.selected{background:#1d333b;border:1px solid #455c62;border-radius:7px}
+.item.selected .num{color:var(--lime)}
+.item b{font-size:15px}.item em{font-style:normal;color:#a7bbc2;font-size:13px}
+.item .who{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ok{color:var(--lime)}.no{color:var(--bad)}
+.detail p,.explain p{color:#b3c5cc;font-size:14px;margin:7px 0}
+.detail .large{font-size:22px;font-weight:bold;color:var(--ink);margin:2px 0 4px}
+.bar{height:5px;background:#2a3a42;border-radius:4px;overflow:hidden;flex:1}.bar i{display:block;background:var(--lime);height:5px}
+.forecast{display:flex;gap:14px;align-items:center;font-size:13px;margin:6px 0}
+.forecast span{width:98px}.forecast .mono{width:48px;text-align:right;color:var(--ink)}
+.suggest{border-top:1px solid var(--line);padding-top:11px;margin-top:14px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
+.facts div{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.facts small{display:block}.facts b{font-size:15px}
+summary{cursor:pointer;font-weight:600}
+footer{padding:22px 0 36px;color:#819ba7;font-size:12px}footer span{float:right}
+.view[hidden],[hidden]{display:none!important}
+/* results */
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.rgrid .panel{padding:20px 22px}.rgrid .wide{grid-column:1/-1}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+.kpi{padding:18px 20px}.kpi .v{font-size:30px;font-weight:750;letter-spacing:-.5px;margin-top:4px}.kpi .v small{font-size:14px;margin-left:3px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:12.5px;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid #1b2c34}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.hl td{color:var(--lime);font-weight:700}
+.note{font-size:13px;color:#b3c5cc;margin-top:10px;line-height:1.55}
+.hbars{margin-top:8px}.hbars .forecast span{width:120px}
+@media(max-width:900px){.wrap{padding:0 16px}.mainGrid{grid-template-columns:minmax(0,1fr) 185px;gap:9px}.lower,.rgrid{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.subbrand{display:none}}
+@media(max-width:660px){.mainGrid{display:block}.map{margin-top:12px;height:300px}.headline,.switch{flex-wrap:wrap}.item{grid-template-columns:24px 54px 70px 1fr auto;padding:10px 4px;gap:5px}header .seg button{padding:7px 9px;font-size:13px}.brand{font-size:20px}}
+.forecast.actual>span:first-child{color:var(--bad);font-weight:700}.forecast.actual.hit>span:first-child{color:var(--lime)}.nverdict{margin:4px 0 10px}.kicker{margin:10px 0 -4px;color:var(--muted);font-size:13px}
+.ythost{position:absolute;inset:0}.ythost iframe{width:100%;height:100%;border:0;pointer-events:none;display:block}.ytbtns{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}.ytbtn{cursor:pointer;padding:8px 14px;border:1px solid var(--lime);border-radius:8px;color:var(--lime);text-decoration:none;font-size:13px;background:#0b1820}.ytbtn:hover{background:#13262f}
+
+/* 字放大、重點更明顯 */
+body{font-size:17px}
+button,select{font-size:16px}
+small,.mono,.num{font-size:14px}
+.headline small{font-size:13px}
+h1{font-size:clamp(26px,3.2vw,40px)}
+h2{font-size:22px;margin-bottom:6px}
+.sub{font-size:16px}
+.seg button{padding:9px 20px}
+.tabs button{padding:8px 18px}
+.chips button{font-size:15px;padding:6px 11px}.chips button i{font-size:12px}
+.switch label,.side,.pill,#sDet,#dDet{font-size:15px}
+.side b{font-size:18px}.side span{font-size:16px;white-space:nowrap}
+.player select{font-size:15px}
+.item{grid-template-columns:38px 74px 100px 1fr auto;padding:13px 11px}
+.item b{font-size:19px}.item em{font-size:15px}.item .who{font-size:16px}
+.item .ok,.item .no{font-size:20px;font-weight:700}
+.detail h2,.shots h2{font-size:22px}
+.detail p,.explain p{font-size:16px}
+.detail .large{font-size:36px;margin:2px 0 6px;letter-spacing:.5px}
+.detail .large .mono{font-size:22px!important;font-weight:700}
+.detail p.verdict{font-size:20px;font-weight:700;margin:6px 0 4px}
+.detail p.lbl{margin-top:16px;color:var(--muted);font-size:15px}
+.kicker{font-size:16px;margin:12px 0 -2px}
+.nverdict{font-size:18px}
+.forecast{font-size:16px;margin:9px 0}.forecast span{width:120px}.forecast .mono{width:56px;font-size:15px}
+.bar,.bar i{height:8px}
+.facts b{font-size:18px;line-height:1.35}.facts small{font-size:13px}
+.explain p{color:#c6d6dc}
+summary{font-size:17px}
+footer{font-size:14px}
+.kpi small{font-size:15px}.kpi .v{font-size:46px;color:var(--lime)}.kpi .v small{font-size:20px;color:var(--lime)}
+table{font-size:17px}th{font-size:14.5px}td{padding:11px 10px}
+tr.hl td{font-size:19px}
+.note{font-size:15px;color:var(--muted);margin-top:4px}
+.key{font-size:19px;margin-top:14px;color:var(--ink);line-height:1.5}.key b{color:var(--lime)}
+.ytbtn{font-size:15px}.novid{font-size:16px}.novid b{font-size:19px}
+/* 雙打：隊名與站位較長，允許換行但不拆字 */
+#nav button,#sMatch button,.map .row>*,.side b,.side em{white-space:nowrap}
+.map .row,.side{flex-wrap:wrap}.side{gap:2px 8px}.side b{font-size:16px}.side em{font-style:normal}
+@media(max-width:900px){.side b{font-size:14px}.map{padding:12px}#sDet{display:none}}
+#singles{display:block;width:100%;flex:1;min-height:0;border:0}
+body.framed{height:100vh;overflow:hidden;display:flex;flex-direction:column}
+@media(max-width:1000px){.subbrand{display:none}#nav button{padding:8px 10px;font-size:15px}}
+@media(max-width:480px){#nav button{padding:7px 5px;font-size:13px}}
+@media(max-width:820px){header .row{height:auto;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}}
+.nverdict{font-size:18px;font-weight:600;margin:6px 0 10px}.nverdict .nname{font-size:22px;color:var(--ink)}.nverdict .npct{font-size:17px!important;color:var(--lime)!important;font-weight:700}
+.noref{font-size:17px;color:#c6d6dc;font-weight:500}
+.thead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.thead h2{margin:0;font-size:22px}
+.tno{font:700 13px ui-monospace,Menlo,Consolas,monospace;color:#102014;background:var(--lime);border-radius:4px;padding:2px 7px;letter-spacing:.5px}
+.scope{margin-left:auto;font-size:14px;color:var(--muted)}
+.kscope{display:block;margin-top:6px;font-size:14px;color:var(--muted)}
+.rsec{display:flex;align-items:baseline;gap:14px;margin:34px 0 14px;padding-bottom:10px;border-bottom:2px solid var(--lime)}
+.rsec h2{font-size:28px;margin:0}.rsec span{font-size:15px;color:var(--muted)}
+#results>.rsec:first-child{margin-top:4px}
+.rsec .rsub{color:var(--ink);font-size:15px}
+</style>
+<!-- 樣式、YouTube 備援與回放器沿用 singles_fullmatch/web/detector.html -->
+<script>
+window.ytFallback = function (V, box, note, id, msg, muted) {
+  if (!V || !id) return;
+  let tried = false;
+  const stop = el => el.addEventListener("click", e => e.stopPropagation());
+  function picker(text) {
+    note.hidden = false;
+    note.innerHTML = `<div><b>${msg.title}</b><span>${text}</span><div class="ytbtns">${/^https?:$/.test(location.protocol) ? '<button type="button" class="ytbtn ytretry">再試一次</button>' : ""}<label class="ytbtn">${msg.pick}<input type="file" accept="video/*" hidden></label><a class="ytbtn" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${msg.watch}</a></div></div>`;
+    note.querySelectorAll(".ytbtn").forEach(stop);
+    const again = note.querySelector(".ytretry"); if (again) again.onclick = () => useYouTube();
+    note.querySelector("input").onchange = e => { const f = e.target.files[0]; if (f) V.src = URL.createObjectURL(f); };
+  }
+  function loadApi() {
+    if (window.YT && YT.Player) return Promise.resolve();
+    return new Promise((ok, no) => {
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { prev && prev(); ok(); };
+      const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; s.onerror = no; document.head.appendChild(s);
+    });
+  }
+  // 第一次載入 YouTube 播放器可能很慢或連線失敗：先自動重試，最後才顯示失敗
+  function useYouTube(left = 2) {
+    note.hidden = false; note.innerHTML = `<div><b>${msg.loading}</b></div>`;
+    const host = document.createElement("div"); host.className = "ythost"; const slot = document.createElement("div"); host.appendChild(slot); box.insertBefore(host, box.firstChild);
+    let p = null, rate = 1, want = false, live = false, dead = false; const noCC = () => { try { p.unloadModule("captions"); p.unloadModule("cc"); } catch (e) {} }; // 關掉 CC 字幕
+    const fail = e => {
+      if (dead) return; dead = true;
+      clearTimeout(timer); host.remove();
+      if (live) { live = false; ["currentTime", "playbackRate", "readyState", "paused", "play", "pause"].forEach(k => delete V[k]); V.style.visibility = ""; V.dispatchEvent(new Event("error")); }
+      if (left > 0 && !(e && [2, 100, 101, 150].includes(e.data))) setTimeout(() => useYouTube(left - 1), 800); // 影片不存在或禁止嵌入就不用重試
+      else picker(msg.fail);
+    };
+    const timer = setTimeout(() => { if (!live) fail(); }, 20000);
+    const ready = () => {
+      if (dead) return;
+      clearTimeout(timer); live = true; if (muted) p.mute(); noCC();
+      Object.defineProperty(V, "currentTime", { configurable: true, get: () => p.getCurrentTime() || 0, set: t => { p.seekTo(t, true); setTimeout(() => V.dispatchEvent(new Event("seeked")), 150); } });
+      Object.defineProperty(V, "playbackRate", { configurable: true, get: () => rate, set: r => { rate = r; p.setPlaybackRate(r); } });
+      Object.defineProperty(V, "readyState", { configurable: true, get: () => 4 });
+      Object.defineProperty(V, "paused", { configurable: true, get: () => !want });
+      V.play = () => { want = true; p.setPlaybackRate(rate); p.playVideo(); return Promise.resolve(); };
+      V.pause = () => { want = false; p.pauseVideo(); };
+      V.style.visibility = "hidden"; note.hidden = true;
+      V.dispatchEvent(new Event("loadedmetadata")); V.dispatchEvent(new Event("loadeddata"));
+    };
+    loadApi().then(() => {
+      if (dead) return;
+      p = new YT.Player(slot, { videoId: id, width: "100%", height: "100%",
+        playerVars: { controls: 0, rel: 0, playsinline: 1, disablekb: 1, fs: 0, iv_load_policy: 3, cc_load_policy: 0, origin: location.origin },
+        events: { onReady: ready, onError: fail,
+          onStateChange: e => { if (e.data === 1) noCC(); if (e.data === 1 && !want) p.pauseVideo(); if (e.data === 2 || e.data === 1) V.dispatchEvent(new Event("seeked")); } } });
+    }).catch(fail);
+  }
+  V.addEventListener("error", () => {
+    if (tried) return; tried = true;
+    if (/^https?:$/.test(location.protocol)) useYouTube(); else picker(msg.file);
+  });
+};
+</script>
+</head>
+<body>
+<header><div class="wrap row">
+<a class="brand" href="index.html"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><g transform="rotate(38,18,18)"><path d="M6 6Q18 1 30 6L23 23H13Z M13 5L16 23M23 5L20 23M10 16H26"/><path fill="currentColor" d="M13 26H23A5 5 0 0 1 13 26"/></g></svg>Badminton Detector</a>
+<div class="subbrand">羽球比賽影片分析</div>
+<div class="flex"></div>
+<div class="seg" id="nav"><button data-v="singles">單打</button><button data-v="match" class="active">雙打</button><button data-v="sresults">單打實驗結果</button><button data-v="results">雙打實驗結果</button></div>
+</div></header>
+
+<iframe id="singles" title="單打" allow="autoplay; encrypted-media" hidden></iframe>
+<main class="wrap">
+<div class="view" id="v-match">
+<section class="headline row"><div><small>TEAM 13　 /　 DOUBLES FULL MATCH</small><h1 id="sTitle"></h1><p class="sub" id="sSub"></p></div>
+<div class="flex"></div><div class="seg" id="sMatch"></div></section>
+<div class="row switch"><div class="tabs" id="sSets"></div><div class="chips" id="sRallies"></div><label><input type="checkbox" id="sShow" checked> 軌跡與球員</label></div>
+<section class="mainGrid">
+<article class="media panel">
+<div class="stage" id="sStage"><video id="sVideo" playsinline muted preload="auto"></video><canvas width="1280" height="720" id="sOv"></canvas><div class="novid" id="sNoVid" hidden></div><button class="big" id="sBig" aria-label="播放影片">▶</button></div>
+<div class="player">
+<div class="ruler"><div class="progress" id="sProg"></div><div class="dots" id="sDots"></div><input class="seek" id="sSeek" aria-label="回合進度" type="range" min="0" max="10000" step="1" value="0"></div>
+<div class="row"><button class="play" id="sPlay" aria-label="播放或暫停">▶</button><button id="sPrev" aria-label="上一拍">❮</button><button id="sNext" aria-label="下一拍">❯</button>
+<span class="mono" id="sClock"></span><div class="flex"></div><span id="sDet"></span><select aria-label="播放速度" id="sSpeed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select></div></div>
+</article>
+<article class="map panel"><div class="row"><strong>站位俯視圖</strong><div class="flex"></div><small>6.10 × 13.40 m</small></div>
+<div class="side" id="sFar"></div>
+<canvas id="sCourt" width="500" height="800"></canvas>
+<div class="side" id="sNear"></div>
+</article>
+</section>
+<section class="lower"><article class="panel shots"><div class="row"><h2>逐拍紀錄</h2><div class="flex"></div><span class="pill" id="sInfo"></span></div><div class="list" id="sList"></div></article>
+<article class="panel detail"><div class="row"><h2 id="sShot">本拍分析</h2><div class="flex"></div><small id="sOrigin"></small></div>
+<div id="sVerdict"><p>點選左邊任一拍，或按播放。</p></div><div class="suggest" id="sSuggest" hidden></div></article></section>
+<details class="explain panel"><summary>如何讀懂這些結果</summary>
+<p><b>擊球時間、擊球者和站位是人工標註</b>（DShuttleNet），不是系統從影片偵測的；兩次擊球之間的站位用內插。球種和下一拍才是模型的判斷。</p>
+<p>✓ / ✕ 是模型判斷的球種和標註是否一致。每回合第一拍依規則判為發球。</p>
+<p>模型用 39 場雙打訓練。測試比賽完全沒有用來訓練；訓練比賽在這裡改用「排除這一場」重新訓練的模型來預測，所以兩場的 ✓ / ✕ 都是模型沒看過的拍。</p>
+<p>判斷球種時會用到球飛到哪裡，適合事後回看。空白鍵播放，左右鍵切換擊球。</p>
+</details>
+</div>
+<div class="view" id="v-results" hidden><section class="headline"><small>TEAM 13　 /　 DOUBLES RESULTS</small><h1>雙打實驗結果</h1></section><div id="results"></div></div>
+<footer>資料：DShuttleNet（CC BY-NC-SA 4.0）、ShuttleSet（MIT）　影片：BWF TV</footer>
+</main>
+
+<script src="matches/index.js"></script>
+<script>
+const KEY = (window.MATCH_LIST.find(m => m.key === new URLSearchParams(location.search).get("m")) || window.MATCH_LIST[0]).key;
+document.write('<script src="matches/' + KEY + '.js"><\/script>');
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const COL = { A: "#f5a56a", B: "#64dbed" }, LIME = "#d3f973", BAD = "#ff8f8f";
+const fmt = s => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, "0")}`;
+const pct = p => Math.round(p * 100) + "%";
+
+/* 只捲動清單框本身，不帶動整個網頁 */
+function keepVisible(box, el, horiz) {
+  if (!box || !el) return;
+  const b = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+  if (horiz) { if (r.left < b.left) box.scrollLeft += r.left - b.left - 8; else if (r.right > b.right) box.scrollLeft += r.right - b.right + 8; }
+  else { if (r.top < b.top) box.scrollTop += r.top - b.top - 6; else if (r.bottom > b.bottom) box.scrollTop += r.bottom - b.bottom + 6; }
+}
+
+/* ===================== 共用：一個回放器 ===================== */
+function Replay(P, src) {
+  // P = 元件 id 前綴（s 或 d）；src = 資料轉接器
+  const V = $(P + "Video"), OV = $(P + "Ov").getContext("2d"), CV = $(P + "Court"), C = CV.getContext("2d");
+  let seg = null, sel = null, playing = false, hasV = false, clockT = 0, last = null, show = true, rate = +$(P + "Speed").value;
+  const now = () => hasV ? V.currentTime : clockT;
+  V.addEventListener("loadedmetadata", () => { hasV = true; $(P + "NoVid").hidden = true; if (seg) seek(seg.t0); });
+  V.addEventListener("error", () => { hasV = false; $(P + "NoVid").hidden = false; $(P + "Big").style.top = "28%"; draw(); });
+  V.addEventListener("seeked", () => draw());
+  if (V.readyState >= 1) { hasV = true; }
+  function load(s) {
+    pause(); seg = s; sel = null;
+    $(P + "Dots").innerHTML = s.shots.map(q => `<i class="${q.status === "missed" ? "miss" : (q.status === "bad" ? "bad" : "")}" style="left:${(q.t - s.t0) / (s.t1 - s.t0) * 100}%;${q.status === "ok" || q.status === "none" ? "background:" + COL[q.team] : ""}"></i>`).join("");
+    $(P + "Info").textContent = s.info || "";
+    $(P + "Det").textContent = s.det || "";
+    list(); $(P + "Shot").textContent = "本拍分析"; $(P + "Origin").textContent = "";
+    $(P + "Verdict").innerHTML = "<p>點選左邊任一拍，或按播放。</p>"; $(P + "Suggest").hidden = true;
+    seek(s.t0);
+  }
+  function list() {
+    $(P + "List").innerHTML = seg.shots.map((q, i) => {
+      const mark = q.status === "ok" ? `<span class="ok">✓</span>` : q.status === "bad" || q.status === "missed" || q.status === "fa" ? `<span class="no">✕</span>` : "";
+      return `<button class="item${i === sel ? " selected" : ""}" data-i="${i}"><span class="num">${String(i + 1).padStart(2, "0")}</span><span class="num">${(q.t - seg.t0).toFixed(2)}s</span><span class="who" style="color:${COL[q.team]}">${q.who}</span><span><b>${q.name}</b> <em>${q.sub || ""}</em></span>${mark}</button>`;
+    }).join("");
+    $(P + "List").querySelectorAll(".item").forEach(b => b.onclick = () => step(+b.dataset.i));
+  }
+  function detail(i) {
+    sel = i; const q = seg.shots[i];
+    $(P + "List").querySelectorAll(".item").forEach(b => b.classList.toggle("selected", +b.dataset.i === i));
+    keepVisible($(P + "List"), $(P + "List").querySelector(".item.selected"));
+    $(P + "Shot").textContent = `第 ${i + 1} 拍分析`; $(P + "Origin").textContent = q.origin || "";
+    const v = q.status === "ok" ? `<span class="ok">✓ 和參考答案一致</span>` : q.status === "bad" ? `<span class="no">✕ 參考答案：${q.ref}</span>`
+      : q.status === "missed" ? `<span class="no">✕ 漏抓：系統沒偵測到這一拍</span>` : q.status === "fa" ? `<span class="no">✕ 誤報：參考答案沒有這一拍</span>` : q.status === "hitter" ? `<span class="no">✕ 擊球者錯：應為 ${q.refWho}</span>` : `<span class="noref">${q.noRef || "沒有可比對的標註"}</span>`;
+    const bar = (n, p, cls = "") => `<div class="forecast${cls}"><span>${n}</span><div class="bar"><i style="width:${(p * 100).toFixed(1)}%"></i></div><span class="mono">${pct(p)}</span></div>`;
+    const head = `<p><b style="color:${COL[q.team]}">${q.who}</b>　<span class="mono">${(q.t - seg.t0).toFixed(2)} s</span></p>`;
+    const big = (name, p, miss) => `<div class="large">${name}${p != null ? ` <span class="mono" style="font-size:14px;color:var(${miss ? "--bad" : "--lime"})">${pct(p)}</span>` : ""}</div>`;
+    const bars = (q.probs || []).map(([n, p]) => bar(n, p)).join("");
+    const facts = q.facts ? `<div class="facts">${q.facts.map(([k, x]) => `<div><small>${k}</small><b>${x}</b></div>`).join("")}</div>` : "";
+    const pv = seg.shots[i - 1], act = q.ref && q.status !== "none" && q.status !== "fa" ? q.ref : null;
+    if (pv && pv.next && pv.next.length) {
+      // 上：上一拍對這一拍的預測（大標＝預測第 1 名）；下：模型判斷這一拍的球種
+      const rk = act ? pv.next.findIndex(([n]) => n === act) + 1 : 0;
+      const nv = !act ? `<span class="noref">這一拍沒有參考答案，無法判斷有沒有猜中</span>`
+        : rk === 1 ? `<span class="ok">✓ 猜中：這一拍就是${act}</span>`
+        : `<span class="no">✕ 沒猜中：這一拍是${act}，${rk ? `預測只排第 ${rk} 名` : "預測的前三名都沒有"}</span>`;
+      $(P + "Verdict").innerHTML = `${head}<p class="kicker">上一拍預測這一拍</p>${big(pv.next[0][0], pv.next[0][1], act && rk !== 1)}<p class="verdict">${nv}</p>
+        <p class="lbl">預測的前三名</p>${pv.next.map(([n, p]) => bar(n, p, n === act ? (rk === 1 ? " actual hit" : " actual") : "")).join("")}`;
+      $(P + "Suggest").hidden = false;
+      $(P + "Suggest").innerHTML = `<p>模型判斷這一拍</p><p class="nverdict"><b class="nname">${q.name}</b>${q.conf != null ? ` <span class="mono npct">${pct(q.conf)}</span>` : ""}　${v}</p>${bars}${facts}`;
+    } else {
+      $(P + "Verdict").innerHTML = `${head}<p class="kicker">模型判斷這一拍</p>${big(q.name, q.conf)}<p class="verdict">${v}</p>${bars ? `<p class="lbl">模型的前三個選擇</p>${bars}` : ""}${facts}`;
+      $(P + "Suggest").hidden = true;
+    }
+  }
+  function step(i) { pause(); detail(i); seek(Math.max(seg.t0, seg.shots[i].t - 0.35)); }
+  function seek(t) { clockT = t; if (hasV) V.currentTime = t; draw(); }
+  function play() {
+    if (!seg) return; playing = true; $(P + "Play").textContent = "❚❚"; $(P + "Big").hidden = true;
+    if (now() >= seg.t1 - 0.05 || now() < seg.t0 - 0.05) seek(seg.t0);
+    if (hasV) { V.playbackRate = rate; V.play().catch(() => {}); }
+    last = null; requestAnimationFrame(tick);
+  }
+  function pause() { playing = false; $(P + "Play").textContent = "▶"; $(P + "Big").hidden = false; if (hasV) V.pause(); }
+  function tick(ts) {
+    if (!playing) return;
+    if (!hasV) { if (last != null) clockT += (ts - last) / 1000 * rate; last = ts; }
+    if (now() >= seg.t1) { pause(); draw(); return; }
+    let k = -1; seg.shots.forEach((q, i) => { if (q.status !== "missed" && now() >= q.t - 0.02) k = i; });
+    if (k >= 0 && k !== sel) detail(k);
+    draw(); requestAnimationFrame(tick);
+  }
+  $(P + "Play").onclick = () => playing ? pause() : play();
+  $(P + "Big").onclick = e => { e.stopPropagation(); play(); };
+  $(P + "Stage").onclick = () => playing ? pause() : play();
+  $(P + "Prev").onclick = () => seg && seg.shots.length && step(Math.max(0, (sel ?? 1) - 1));
+  $(P + "Next").onclick = () => seg && seg.shots.length && step(Math.min(seg.shots.length - 1, (sel ?? -1) + 1));
+  $(P + "Speed").onchange = e => { rate = +e.target.value; if (hasV) V.playbackRate = rate; };
+  $(P + "Show").onchange = e => { show = e.target.checked; draw(); };
+  $(P + "Seek").oninput = e => { pause(); seek(seg.t0 + (+e.target.value / 10000) * (seg.t1 - seg.t0)); };
+
+  /* ---------- 繪圖 ---------- */
+  const W = 6.1, LL = 13.4, sc = Math.min((500 - 70) / W, (800 - 70) / LL), ox = (500 - W * sc) / 2, oy = (800 - LL * sc) / 2;
+  const cx = m => [ox + m[0] * sc, oy + m[1] * sc];
+  function court() {
+    C.clearRect(0, 0, 500, 800);
+    C.fillStyle = "#13303a"; C.fillRect(ox, oy, W * sc, LL * sc);
+    C.strokeStyle = "rgba(225,240,240,.75)"; C.lineWidth = 3;
+    const ln = (a, b) => { C.beginPath(); C.moveTo(...cx(a)); C.lineTo(...cx(b)); C.stroke(); };
+    C.strokeRect(ox, oy, W * sc, LL * sc);
+    ln([0.46, 0], [0.46, LL]); ln([W - 0.46, 0], [W - 0.46, LL]);
+    ln([0, 0.76], [W, 0.76]); ln([0, LL - 0.76], [W, LL - 0.76]);
+    ln([0, LL / 2 - 1.98], [W, LL / 2 - 1.98]); ln([0, LL / 2 + 1.98], [W, LL / 2 + 1.98]);
+    ln([W / 2, 0], [W / 2, LL / 2 - 1.98]); ln([W / 2, LL / 2 + 1.98], [W / 2, LL]);
+    C.strokeStyle = LIME; C.lineWidth = 3; ln([-0.3, LL / 2], [W + 0.3, LL / 2]);
+  }
+  function tag(ctx, x, y, text, col, size) {
+    ctx.font = `700 ${size}px -apple-system,"PingFang TC","Microsoft JhengHei",sans-serif`;
+    const w = ctx.measureText(text).width + size * 0.9, h = size * 1.45;
+    ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(x - w / 2, y - h, w, h, h / 2); ctx.fill();
+    ctx.fillStyle = "#0b1a20"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, x, y - h / 2 + 1);
+  }
+  function draw() {
+    if (!seg) return;
+    const t = now(), f = (t - seg.t0) / (seg.t1 - seg.t0);
+    $(P + "Prog").style.width = `${Math.max(0, Math.min(1, f)) * 100}%`; $(P + "Seek").value = Math.round(Math.max(0, Math.min(1, f)) * 10000);
+    $(P + "Clock").textContent = `${fmt(t - seg.t0)} / ${fmt(seg.t1 - seg.t0)}`;
+    const ps = seg.pos(t), hit = seg.shots.filter(q => t - q.t >= 0 && t - q.t < 0.8).pop(); // 雙打節奏快，取最近的一拍
+    // 俯視圖
+    court();
+    ps.forEach(p => {
+      const tr = seg.trail ? seg.trail(p.id, t) : [];
+      if (tr.length > 1) { C.strokeStyle = COL[p.team]; C.globalAlpha = .6; C.lineWidth = 5; C.beginPath(); tr.forEach((m, i) => i ? C.lineTo(...cx(m)) : C.moveTo(...cx(m))); C.stroke(); C.globalAlpha = 1; }
+    });
+    if (sel != null && seg.shots[sel].land && show) { const [x, y] = cx(seg.shots[sel].land); C.strokeStyle = "#fff"; C.lineWidth = 4; C.beginPath(); C.moveTo(x - 12, y - 12); C.lineTo(x + 12, y + 12); C.moveTo(x + 12, y - 12); C.lineTo(x - 12, y + 12); C.stroke(); }
+    ps.forEach(p => {
+      if (!p.m) return; const [x, y] = cx(p.m);
+      if (hit && hit.who === p.label) { const u = (t - hit.t) / 0.8; C.strokeStyle = "#fff"; C.globalAlpha = 1 - u; C.lineWidth = 3; C.beginPath(); C.arc(x, y, 22 + u * 40, 0, 7); C.stroke(); C.globalAlpha = 1; }
+      C.fillStyle = COL[p.team]; C.beginPath(); C.arc(x, y, 19, 0, 7); C.fill(); C.strokeStyle = "#0b1a20"; C.lineWidth = 4; C.stroke();
+      C.fillStyle = "#e9f2f2"; C.font = "700 30px -apple-system,'PingFang TC','Microsoft JhengHei',sans-serif"; C.textAlign = "center"; C.textBaseline = "top"; C.fillText(p.short || p.label, x, y + 24);
+    });
+    const sides = seg.sides(t);
+    $(P + "Far").innerHTML = sides.far; $(P + "Near").innerHTML = sides.near;
+    // 影片疊圖
+    OV.clearRect(0, 0, 1280, 720);
+    if (!show || !hasV) return;
+    const ball = seg.ball ? seg.ball(t) : [];
+    if (ball.length > 1) { OV.strokeStyle = "#ffe14d"; OV.lineWidth = 4; OV.lineCap = "round"; OV.beginPath(); ball.forEach((b, i) => i ? OV.lineTo(b[0], b[1]) : OV.moveTo(b[0], b[1])); OV.stroke(); OV.fillStyle = "#ffe14d"; OV.beginPath(); OV.arc(...ball[ball.length - 1], 6, 0, 7); OV.fill(); }
+    ps.forEach(p => {
+      if (!p.px) return; const [x, y] = p.px, s = p.scale || 1;
+      OV.strokeStyle = COL[p.team]; OV.lineWidth = 3; OV.beginPath(); OV.ellipse(x, y, 24 * s, 8 * s, 0, 0, 7); OV.stroke();
+      tag(OV, x, y - 125 * s, p.short || p.label, COL[p.team], 17);
+      if (hit && hit.who === p.label) {
+        const u = (t - hit.t) / 0.8; OV.strokeStyle = "#fff"; OV.globalAlpha = 1 - u; OV.lineWidth = 3; OV.beginPath(); OV.ellipse(x, y, 24 * s * (1 + u * 1.5), 8 * s * (1 + u * 1.5), 0, 0, 7); OV.stroke();
+        OV.globalAlpha = Math.min(1, 2 * (1 - u)); const lab = hit.name + (hit.conf != null ? " " + pct(hit.conf) : "");
+        OV.font = "700 20px -apple-system,'PingFang TC','Microsoft JhengHei',sans-serif"; const w = OV.measureText(lab).width + 22;
+        OV.fillStyle = "rgba(8,17,22,.88)"; OV.beginPath(); OV.roundRect(x + 30 * s, y - 70 * s, w, 32, 8); OV.fill(); OV.strokeStyle = LIME; OV.lineWidth = 1.5; OV.stroke();
+        OV.fillStyle = "#fff"; OV.textAlign = "left"; OV.textBaseline = "middle"; OV.fillText(lab, x + 30 * s + 11, y - 70 * s + 17); OV.globalAlpha = 1;
+      }
+    });
+  }
+  return { load, pause, play, step, get seg() { return seg; }, get sel() { return sel; }, get playing() { return playing; }, draw, setSrc(u) { hasV = false; V.src = u; } };
+}
+
+
+/* ===================== 雙打整場 ===================== */
+const D = window.MATCH_DATA, CLS = D.classes, PL = ["A", "B", "C", "D"];
+const team = k => k === "A" || k === "B" ? "A" : "B";
+const TN = { A: `${D.names.A} / ${D.names.B}`, B: `${D.names.C} / ${D.names.D}` };
+const H = D.px_from_m;
+const toPx = m => { if (!m) return null; const w = H[2][0] * m[0] + H[2][1] * m[1] + H[2][2]; return [(H[0][0] * m[0] + H[0][1] * m[1] + H[0][2]) / w, (H[1][0] * m[0] + H[1][1] * m[1] + H[1][2]) / w]; };
+const pxScale = m => { const a = toPx([m[0] - .5, m[1]]), b = toPx([m[0] + .5, m[1]]); return Math.hypot(b[0] - a[0], b[1] - a[1]) / 90; };
+function interp(ts, vs, t) {
+  let i = ts.findIndex(x => x > t); if (i === -1) i = ts.length; const a = i - 1, b = i;
+  const va = a >= 0 ? vs[a] : null, vb = b < ts.length ? vs[b] : null;
+  if (va && va[0] != null && vb && vb[0] != null) { const u = (t - ts[a]) / (ts[b] - ts[a]); return [va[0] + (vb[0] - va[0]) * u, va[1] + (vb[1] - va[1]) * u]; }
+  return va && va[0] != null ? va : vb && vb[0] != null ? vb : null;
+}
+
+const rank = p => p.map((v, k) => [CLS[k], v]).sort((a, b) => b[1] - a[1]).slice(0, 3);
+/* 同隊兩人前後距離大於左右距離 → 前後站位 */
+const form = (a, b) => a && b ? (Math.abs(a[1] - b[1]) > Math.abs(a[0] - b[0]) ? "前後站位" : "左右站位") : "";
+function segOf(r) {
+  const ts = r.shots.map(s => s.t), at = (i, t) => interp(ts, r.shots.map(s => s.p[i]), t);
+  const shots = r.shots.map((s, i) => {
+    const pr = s.prob ? rank(s.prob) : null, gt = s.gt != null ? CLS[s.gt] : null;
+    const st = !pr || !gt ? "none" : pr[0][0] === gt ? "ok" : "bad";
+    const k = team(s.who) === "A" ? 0 : 2;
+    return { t: s.t, who: D.names[s.who], team: team(s.who), name: s.serve ? "發球" : pr ? pr[0][0] : "資料不足", conf: pr ? pr[0][1] : null, probs: pr, status: st, ref: gt,
+      sub: s.serve ? "依規則" : st === "bad" ? "標註：" + gt : "", noRef: s.serve ? "第一拍依規則判為發球" : pr ? "這一拍沒有球種標註" : "座標或時間缺漏，模型無法判斷",
+      origin: "標註的時間與位置", next: s.next ? rank(s.next) : null, land: s.land,
+      facts: [["擊球方站位", form(s.p[k], s.p[k + 1]) || "—"], ["到下一拍", r.shots[i + 1] ? (r.shots[i + 1].t - s.t).toFixed(2) + " s" : "—"]] };
+  });
+  const n = shots.filter(q => q.status === "ok" || q.status === "bad").length, ok = shots.filter(q => q.status === "ok").length;
+  return {
+    t0: r.t0, t1: r.t1, shots, info: `第 ${r.set} 局・比分 ${r.score}・球種 ${ok}/${n} 正確`, det: "標註的時間與位置",
+    pos: t => PL.map((k, i) => { const m = at(i, t); return { id: i, team: team(k), label: D.names[k], m, px: toPx(m), scale: m ? pxScale(m) : 1 }; }),
+    trail: (i, t) => { const out = []; for (let d = 1.2; d >= 0; d -= 0.12) { const m = at(i, t - d); if (m) out.push(m); } return out; },
+    sides: t => {
+      const p = PL.map((_, i) => at(i, t)), pts = r.score.split("-"), aFar = p[0] && p[2] ? p[0][1] < p[2][1] : true;
+      const one = (tm, i) => `<b class="${tm.toLowerCase()}">${TN[tm]}</b><em>${form(p[i], p[i + 1])}</em><span class="${tm.toLowerCase()}">${pts[i / 2]}</span>`;
+      const a = one("A", 0), b = one("B", 2); return aFar ? { far: a, near: b } : { far: b, near: a };
+    }
+  };
+}
+
+const S1 = Replay("s");
+$("sVideo").src = `videos/${D.id}.mp4`;
+ytFallback($("sVideo"), $("sStage"), $("sNoVid"), D.yt, { title: "找不到本機的比賽影片", loading: "從 YouTube 載入同一場比賽…", fail: "YouTube 播放器沒辦法在這裡播放。可以選擇你電腦上的影片檔，或到 YouTube 觀看。", file: "直接打開檔案時 YouTube 不允許嵌入播放。請改用「開啟雙打網站.bat」打開，或選擇你電腦上的影片檔。", pick: "選擇影片檔", watch: "到 YouTube 觀看" }, true);
+$("sTitle").textContent = `${TN.A} vs ${TN.B}`;
+$("sSub").textContent = `${D.title}・${D.rallies.length} 個回合・這場球種準確率 ${(D.accuracy * 100).toFixed(1)}%（${D.scored} 拍）`;
+$("sMatch").innerHTML = window.MATCH_LIST.map(m => `<button data-k="${m.key}" class="${m.key === KEY ? "active" : ""}">${m.role}</button>`).join("");
+$("sMatch").querySelectorAll("button").forEach(b => b.onclick = () => { if (b.dataset.k !== KEY) location.search = "?m=" + b.dataset.k; });
+let curSet = 1, cur = null;
+function sets() {
+  $("sSets").innerHTML = [...new Set(D.rallies.map(r => r.set))].map(s => `<button data-s="${s}" class="${s === curSet ? "active" : ""}">第 ${s} 局</button>`).join("");
+  $("sSets").querySelectorAll("button").forEach(b => b.onclick = () => pick(D.rallies.find(r => r.set === +b.dataset.s).id));
+  $("sRallies").innerHTML = D.rallies.filter(r => r.set === curSet).map(r => `<button data-r="${r.id}" class="${r === cur ? "active" : ""}">R${r.rally}<i>${r.score}</i></button>`).join("");
+  $("sRallies").querySelectorAll("button").forEach(b => b.onclick = () => pick(+b.dataset.r, true));
+}
+function pick(id, auto) { cur = D.rallies.find(r => r.id === id); curSet = cur.set; sets(); keepVisible($("sRallies"), $("sRallies").querySelector("button.active"), true); S1.load(segOf(cur)); if (auto) S1.play(); }
+
+/* ===================== 實驗結果（排版與單打實驗結果相同） ===================== */
+(function () {
+  const R = window.RESULTS, T = R.test_metrics, C = R.compare_singles_doubles["雙打測試"], G = R.compare_singles_doubles["和只用單打訓練的差距（Macro-F1）"] || {}, N = R.next_shot;
+  const p = x => (x * 100).toFixed(1) + "%", f = x => x.toFixed(3), ci = a => a ? `${f(a[0])}–${f(a[1])}` : "—";
+  const tb = (head, rows, hl, left = []) => { const c = i => i && !left.includes(i) ? "n" : ""; return `<table><tr>${head.map((h, i) => `<th class="${c(i)}">${h}</th>`).join("")}</tr>${rows.map((r, j) => `<tr class="${hl === j ? "hl" : ""}">${r.map((x, i) => `<td class="${c(i)}">${x}</td>`).join("")}</tr>`).join("")}</table>`; };
+  const card = (n, title, scope, body, wide) => `<article class="panel${wide ? " wide" : ""}"><div class="thead"><span class="tno">表 ${n}</span><h2>${title}</h2>${scope ? `<span class="scope">${scope}</span>` : ""}</div>${body}</article>`;
+  const sec = (t, sub) => `<div class="rsec">${t ? `<h2>${t}</h2>` : ""}${sub ? `<span class="${t ? "" : "rsub"}">${sub}</span>` : ""}</div>`;
+  const kpi = (n, v, sc) => `<div class="panel kpi"><small>${n}</small><div class="v">${v}</div><span class="kscope">${sc}</span></div>`;
+  const best = T["球員＋羽球"], one = C["只用單打訓練"], two = C["只用雙打訓練（全部 39 場）"], ev = T["各項目（球員＋羽球）"], nx = N["前三拍＋站位（球種用模型判斷）"];
+  const order = ["只用單打訓練", "只用雙打訓練（只有 3 場）", "單打訓練＋雙打微調（只有 3 場）", "只用雙打訓練（拍數和單打相近）", "只用雙打訓練（全部 39 場）", "單打訓練＋雙打微調（全部 39 場）"].filter(k => C[k]);
+  $("results").innerHTML = `${sec("", "DShuttleNet 雙打標註，10 場測試比賽")}
+  <div class="kpis">${kpi("球種分類準確率", p(best.accuracy), "雙打測試 10 場")}${kpi("只用單打訓練", p(one.accuracy), "同樣 10 場雙打測試")}${kpi("改用雙打訓練", p(two.accuracy), "同樣 10 場雙打測試")}${kpi("下一拍前三名", p(nx.top3), "雙打測試")}</div>
+  <div class="rgrid">
+  ${card(1, "球種分類：輸入比較", `雙打測試 10 場・${best.n.toLocaleString()} 拍・不含發球`, tb(["輸入", "準確率", "Macro-F1", "95% 區間"], ["永遠猜最常見球種", "只有球員位置", "只有羽球", "球員＋羽球"].map(k => [k === "永遠猜最常見球種" ? "多數類（基準）" : k, p(T[k].accuracy), f(T[k].macro_f1), ci(T[k].macro_f1_95ci_by_match)]), 3), true)}
+  ${card(2, "訓練資料比較：單打與雙打", "同樣 10 場雙打測試、同樣模型，只換訓練資料", tb(["訓練資料", "準確率", "Macro-F1", "比只用單打多（Macro-F1）"], order.map(k => [k, p(C[k].accuracy), f(C[k].macro_f1), G[k] ? `+${f(G[k].mean)}（${ci(G[k]["95ci"])}）` : "—"]), 4), true)}
+  ${card(3, "球種分類：各項目", "球員＋羽球", tb(["項目", "測試拍數", "準確率", "Macro-F1"], Object.entries(ev).map(([k, v]) => [k, v.n.toLocaleString(), p(v.accuracy), f(v.macro_f1)])))}
+  ${card(4, "下一拍預測：方法比較", `雙打測試・${nx.n.toLocaleString()} 拍`, tb(["方法", "Top-1", "Top-3"], Object.entries(N).map(([k, v]) => [k === "最常見球種" ? "最常見球種（基準）" : k, p(v.top1), p(v.top3)]), 2))}
+  </div>
+  ${sec("資料與限制", "")}
+  <div class="rgrid">
+  ${card(5, "資料切分", "依比賽切分，沒有重複比賽", tb(["切分", "場數", "拍數", "用途"], [["訓練", "39", "35,512", "訓練模型"], ["驗證", "9", "7,951", "挑模型"], ["測試", "10", "9,437", "只評估一次"]], undefined, [3]))}
+  ${card(6, "限制與下一步", "", tb(["限制", "下一步"], [["位置是人工標註，不是影片偵測", "接上影片偵測後重新測量"], ["輸入包含下一拍落點", "只適合事後回看"], ["沒有球員骨架", "加入姿勢後再比較"], ["部分球員同時出現在訓練與測試", "改成依球員切分"]], undefined, [1]))}
+  </div>`;
+})();
+
+let VIEW = "match";
+/* 單打沿用隊友的頁面：放在框架裡並收起它的選單，這裡的選單就會一直在 */
+const SF = $("singles"), SPAGE = "../../singles_fullmatch/web/detector.html", sView = () => VIEW === "singles" ? "singles" : "results";
+SF.onload = () => {
+  const d = SF.contentDocument; if (!d || !SF.src) return;
+  d.head.insertAdjacentHTML("beforeend", "<style>body>header{display:none}</style>");
+  if (SF.contentWindow.go) SF.contentWindow.go(sView());
+};
+function go(v) {
+  const s = v === "singles" || v === "sresults";
+  if (s && location.protocol === "file:") { location.href = SPAGE + (v === "singles" ? "" : "?v=results"); return; }
+  VIEW = v;
+  ["match", "results"].forEach(x => $("v-" + x).hidden = x !== v);
+  $("nav").querySelectorAll("[data-v]").forEach(b => b.classList.toggle("active", b.dataset.v === v));
+  if (v !== "match") S1.pause(); else S1.draw();
+  document.querySelector("main").hidden = s; SF.hidden = !s; document.body.classList.toggle("framed", s);
+  if (s && !SF.getAttribute("src")) SF.src = SPAGE;
+  else if (SF.contentWindow.go) SF.contentWindow.go(sView()); // 離開單打時也會停止播放
+}
+$("nav").querySelectorAll("[data-v]").forEach(b => b.onclick = () => go(b.dataset.v));
+document.addEventListener("keydown", e => {
+  if (VIEW !== "match" || (["INPUT", "SELECT", "BUTTON"].includes(e.target.tagName) && !e.key.startsWith("Arrow"))) return;
+  const id = { " ": "sPlay", ArrowRight: "sNext", ArrowLeft: "sPrev" }[e.key];
+  if (id) { e.preventDefault(); $(id).click(); }
+});
+pick(D.rallies[0].id);
+</script>
+</body>
+</html>

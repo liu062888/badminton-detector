@@ -1,0 +1,92 @@
+{
+ "S1_hit_detection_nested_lomo": {
+  "note": "8 matches, train 7 / test 1; threshold chosen by inner leave-one-match-out on training matches only (all folds chose 0.7)",
+  "per_match": {
+   "20": {
+    "thr": 0.7,
+    "f1": 0.6741415557112824,
+    "p": 0.5606060606060606,
+    "r": 0.8453427065026362,
+    "hitter": 0.9833679833679834,
+    "ms": 74.34511434511434,
+    "rm": 50,
+    "rg": 74,
+    "gt": 569
+   },
+   "31": {
+    "thr": 0.7,
+    "f1": 0.6786050895381716,
+    "p": 0.6629834254143646,
+    "r": 0.694980694980695,
+    "hitter": 0.9583333333333334,
+    "ms": 83.05555555555556,
+    "rm": 49,
+    "rg": 63,
+    "gt": 518
+   }
+  },
+  "mean_f1": 0.714,
+  "f1_95ci": [
+   0.663,
+   0.764
+  ],
+  "precision": 0.682,
+  "recall": 0.767,
+  "hitter_acc": 0.965,
+  "rallies": [
+   446,
+   554
+  ],
+  "gt_hits": 5432,
+  "learning_curve_mean_f1": {
+   "1": 0.66,
+   "3": 0.694,
+   "5": 0.706,
+   "7": 0.711
+  }
+ },
+ "S3_end_to_end_stroke_type": {
+  "note": "detected hits matched to labels within 0.24 s; serve excluded; 3702 strokes over 8 matches",
+  "labelled_positions_43_matches": {
+   "acc": 0.563,
+   "acc_ci": [
+    0.525,
+    0.6
+   ],
+   "macro_f1": 0.536,
+   "f1_ci": [
+    0.496,
+    0.574
+   ]
+  },
+  "tracked_positions_7_matches": {
+   "acc": 0.656,
+   "acc_ci": [
+    0.619,
+    0.687
+   ],
+   "macro_f1": 0.606,
+   "f1_ci": [
+    0.567,
+    0.64
+   ]
+  },
+  "tracked_positions_plus_wrist": {
+   "acc": 0.686,
+   "acc_ci": [
+    0.651,
+    0.718
+   ],
+   "macro_f1": 0.638,
+   "f1_ci": [
+    0.599,
+    0.673
+   ]
+  },
+  "majority_baseline_acc": 0.342,
+  "same_model_known_time_labelled_positions": {
+   "acc": 0.849,
+   "macro_f1": 0.821
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "all_true_history": {
+  "n": 5713,
+  "top1": 0.5057,
+  "top3": 0.9536
+ },
+ "subset_true_history": {
+  "n": 5373,
+  "top1": 0.506,
+  "top3": 0.9537
+ },
+ "subset_predicted_history": {
+  "n": 5373,
+  "top1": 0.4977,
+  "top3": 0.9466
+ },
+ "subset_majority_top1": 0.3609
+}
