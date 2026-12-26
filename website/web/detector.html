@@ -100,7 +100,7 @@ tr.hl td{color:var(--lime);font-weight:700}
 @media(max-width:900px){.wrap{padding:0 16px}.mainGrid{grid-template-columns:minmax(0,1fr) 185px;gap:9px}.lower,.rgrid{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.subbrand{display:none}}
 @media(max-width:660px){.mainGrid{display:block}.map{margin-top:12px;height:300px}.headline,.switch{flex-wrap:wrap}.item{grid-template-columns:24px 54px 70px 1fr auto;padding:10px 4px;gap:5px}header .seg button{padding:7px 9px;font-size:13px}.brand{font-size:20px}}
 .forecast.actual>span:first-child{color:var(--bad);font-weight:700}.forecast.actual.hit>span:first-child{color:var(--lime)}.nverdict{margin:4px 0 10px}.kicker{margin:10px 0 -4px;color:var(--muted);font-size:13px}
-.ythost{position:absolute;inset:0}.ythost iframe{width:100%;height:100%;border:0;pointer-events:none;display:block}.ytbtns{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}.ytbtn{cursor:pointer;padding:8px 14px;border:1px solid var(--lime);border-radius:8px;color:var(--lime);text-decoration:none;font-size:13px;background:#0b1820}.ytbtn:hover{background:#13262f}
+.ythost{position:absolute;inset:0;overflow:hidden}.ythost iframe{position:absolute;left:0;top:-140px;width:100%;height:calc(100% + 280px);border:0;pointer-events:none;display:block}.stage.yt .big{width:84px;height:84px;font-size:28px;background:#061117}.ytsrc{display:block;padding:8px 18px 0;font-size:13px;color:var(--muted)}.ytbtns{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}.ytbtn{cursor:pointer;padding:8px 14px;border:1px solid var(--lime);border-radius:8px;color:var(--lime);text-decoration:none;font-size:13px;background:#0b1820}.ytbtn:hover{background:#13262f}
 
 /* 字放大、重點更明顯 */
 body{font-size:17px}
@@ -152,6 +152,8 @@ tr.hl td{font-size:19px}
 .shots .row .mode{margin-left:16px;padding:3px}.shots .row .mode button{padding:6px 18px;font-size:15px}
 .noans{color:var(--muted)!important}.detail .large.noans{font-size:24px}
 .hint{margin:-2px 0 6px;color:var(--muted);font-size:13px}.detail .forecast>span:first-child{width:150px}.forecast .bar i{background:#4f646d}.forecast.top .bar i{background:#9fb3ba}.forecast.top.hit .bar i{background:var(--lime)}.forecast.top.miss .bar i{background:var(--bad)}.forecast .tag{font-style:normal;font-size:11px;font-weight:700;color:#0b1a1f;background:var(--lime);border-radius:4px;padding:1px 5px;margin-left:4px;vertical-align:2px}
+@media(max-width:660px){.switch .chips{order:3;flex:1 0 100%}.switch label{margin-left:auto}}
+@media(max-width:480px){#sDet,#dDet{display:none}.player .mono{white-space:nowrap}}
 .noref{font-size:17px;color:#c6d6dc;font-weight:500}
 tr.lo td{color:var(--bad);font-weight:700;font-size:19px}
 .rsec .rsub{color:var(--ink);font-size:15px}
@@ -186,7 +188,7 @@ window.ytFallback = function (V, box, note, id, msg, muted) {
     const fail = e => {
       if (dead) return; dead = true;
       clearTimeout(timer); host.remove();
-      if (live) { live = false; ["currentTime", "playbackRate", "readyState", "paused", "play", "pause"].forEach(k => delete V[k]); V.style.visibility = ""; V.dispatchEvent(new Event("error")); }
+      if (live) { live = false; ["currentTime", "playbackRate", "readyState", "paused", "play", "pause"].forEach(k => delete V[k]); V.style.visibility = ""; box.classList.remove("yt"); V.dispatchEvent(new Event("error")); }
       if (left > 0 && !(e && [2, 100, 101, 150].includes(e.data))) setTimeout(() => useYouTube(left - 1), 800); // 影片不存在或禁止嵌入就不用重試
       else picker(msg.fail);
     };
@@ -200,7 +202,8 @@ window.ytFallback = function (V, box, note, id, msg, muted) {
       Object.defineProperty(V, "paused", { configurable: true, get: () => !want });
       V.play = () => { want = true; p.setPlaybackRate(rate); p.playVideo(); return Promise.resolve(); };
       V.pause = () => { want = false; p.pauseVideo(); };
-      V.style.visibility = "hidden"; note.hidden = true;
+      V.style.visibility = "hidden"; note.hidden = true; box.classList.add("yt");
+      if (!box.parentNode.querySelector(".ytsrc")) box.insertAdjacentHTML("afterend", `<a class="ytsrc" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">影片來源：YouTube ↗</a>`);
       V.dispatchEvent(new Event("loadedmetadata")); V.dispatchEvent(new Event("loadeddata"));
     };
     loadApi().then(() => {
@@ -332,7 +335,7 @@ function Replay(P, src) {
   const V = $(P + "Video"), OV = $(P + "Ov").getContext("2d"), CV = $(P + "Court"), C = CV.getContext("2d");
   let seg = null, sel = null, playing = false, hasV = false, clockT = 0, last = null, show = true, rate = +$(P + "Speed").value;
   const now = () => hasV ? V.currentTime : clockT;
-  V.addEventListener("loadedmetadata", () => { hasV = true; $(P + "NoVid").hidden = true; if (seg) seek(seg.t0); });
+  V.addEventListener("loadedmetadata", () => { hasV = true; $(P + "NoVid").hidden = true; $(P + "Big").style.top = ""; if (seg) seek(seg.t0); });
   V.addEventListener("error", () => { hasV = false; $(P + "NoVid").hidden = false; $(P + "Big").style.top = "28%"; draw(); });
   V.addEventListener("seeked", () => draw());
   if (V.readyState >= 1) { hasV = true; }
@@ -509,6 +512,7 @@ function Replay(P, src) {
 
 /* ===================== 單打整場 ===================== */
 const D = window.MATCH_DATA, M = D.match, CL = D.classes;
+if (!NOGT && D.rallies.some(r => r.rally)) D.rallies = D.rallies.filter(r => r.rally); // 人工標註裡沒有的回合多半是重播或特寫，不列出
 const cn = k => k && CL[k] ? CL[k].zh : "—";
 const sur = n => { const u = n.split(" ").filter(w => w.length > 1 && w === w.toUpperCase()); return u[0] || n.split(" ").pop(); };
 const SN = { A: sur(M.players.A), B: sur(M.players.B) };

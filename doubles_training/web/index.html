@@ -97,7 +97,7 @@ tr.hl td{color:var(--lime);font-weight:700}
 @media(max-width:900px){.wrap{padding:0 16px}.mainGrid{grid-template-columns:minmax(0,1fr) 185px;gap:9px}.lower,.rgrid{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.subbrand{display:none}}
 @media(max-width:660px){.mainGrid{display:block}.map{margin-top:12px;height:300px}.headline,.switch{flex-wrap:wrap}.item{grid-template-columns:24px 54px 70px 1fr auto;padding:10px 4px;gap:5px}header .seg button{padding:7px 9px;font-size:13px}.brand{font-size:20px}}
 .forecast.actual>span:first-child{color:var(--bad);font-weight:700}.forecast.actual.hit>span:first-child{color:var(--lime)}.nverdict{margin:4px 0 10px}.kicker{margin:10px 0 -4px;color:var(--muted);font-size:13px}
-.ythost{position:absolute;inset:0}.ythost iframe{width:100%;height:100%;border:0;pointer-events:none;display:block}.ytbtns{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}.ytbtn{cursor:pointer;padding:8px 14px;border:1px solid var(--lime);border-radius:8px;color:var(--lime);text-decoration:none;font-size:13px;background:#0b1820}.ytbtn:hover{background:#13262f}
+.ythost{position:absolute;inset:0;overflow:hidden}.ythost iframe{position:absolute;left:0;top:-140px;width:100%;height:calc(100% + 280px);border:0;pointer-events:none;display:block}.stage.yt .big{width:84px;height:84px;font-size:28px;background:#061117}.ytsrc{display:block;padding:8px 18px 0;font-size:13px;color:var(--muted)}.ytbtns{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}.ytbtn{cursor:pointer;padding:8px 14px;border:1px solid var(--lime);border-radius:8px;color:var(--lime);text-decoration:none;font-size:13px;background:#0b1820}.ytbtn:hover{background:#13262f}
 
 /* 字放大、重點更明顯 */
 body{font-size:17px}
@@ -146,6 +146,8 @@ body.framed{height:100vh;overflow:hidden;display:flex;flex-direction:column}
 @media(max-width:480px){#nav button{padding:7px 5px;font-size:13px}}
 @media(max-width:820px){header .row{height:auto;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}}
 .nverdict{font-size:18px;font-weight:600;margin:6px 0 10px}.nverdict .nname{font-size:22px;color:var(--ink)}.nverdict .npct{font-size:17px!important;color:var(--lime)!important;font-weight:700}
+@media(max-width:660px){.switch .chips{order:3;flex:1 0 100%}.switch label{margin-left:auto}}
+@media(max-width:480px){#sDet,#dDet{display:none}.player .mono{white-space:nowrap}}
 .noref{font-size:17px;color:#c6d6dc;font-weight:500}
 .thead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
 .thead h2{margin:0;font-size:22px}
@@ -186,7 +188,7 @@ window.ytFallback = function (V, box, note, id, msg, muted) {
     const fail = e => {
       if (dead) return; dead = true;
       clearTimeout(timer); host.remove();
-      if (live) { live = false; ["currentTime", "playbackRate", "readyState", "paused", "play", "pause"].forEach(k => delete V[k]); V.style.visibility = ""; V.dispatchEvent(new Event("error")); }
+      if (live) { live = false; ["currentTime", "playbackRate", "readyState", "paused", "play", "pause"].forEach(k => delete V[k]); V.style.visibility = ""; box.classList.remove("yt"); V.dispatchEvent(new Event("error")); }
       if (left > 0 && !(e && [2, 100, 101, 150].includes(e.data))) setTimeout(() => useYouTube(left - 1), 800); // 影片不存在或禁止嵌入就不用重試
       else picker(msg.fail);
     };
@@ -200,7 +202,8 @@ window.ytFallback = function (V, box, note, id, msg, muted) {
       Object.defineProperty(V, "paused", { configurable: true, get: () => !want });
       V.play = () => { want = true; p.setPlaybackRate(rate); p.playVideo(); return Promise.resolve(); };
       V.pause = () => { want = false; p.pauseVideo(); };
-      V.style.visibility = "hidden"; note.hidden = true;
+      V.style.visibility = "hidden"; note.hidden = true; box.classList.add("yt");
+      if (!box.parentNode.querySelector(".ytsrc")) box.insertAdjacentHTML("afterend", `<a class="ytsrc" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">影片來源：YouTube ↗</a>`);
       V.dispatchEvent(new Event("loadedmetadata")); V.dispatchEvent(new Event("loadeddata"));
     };
     loadApi().then(() => {
@@ -283,9 +286,9 @@ function keepVisible(box, el, horiz) {
 function Replay(P, src) {
   // P = 元件 id 前綴（s 或 d）；src = 資料轉接器
   const V = $(P + "Video"), OV = $(P + "Ov").getContext("2d"), CV = $(P + "Court"), C = CV.getContext("2d");
-  let seg = null, sel = null, playing = false, hasV = false, clockT = 0, last = null, show = true, rate = +$(P + "Speed").value;
+  let ended = false, seg = null, sel = null, playing = false, hasV = false, clockT = 0, last = null, show = true, rate = +$(P + "Speed").value;
   const now = () => hasV ? V.currentTime : clockT;
-  V.addEventListener("loadedmetadata", () => { hasV = true; $(P + "NoVid").hidden = true; if (seg) seek(seg.t0); });
+  V.addEventListener("loadedmetadata", () => { hasV = true; $(P + "NoVid").hidden = true; $(P + "Big").style.top = ""; if (seg) seek(seg.t0); });
   V.addEventListener("error", () => { hasV = false; $(P + "NoVid").hidden = false; $(P + "Big").style.top = "28%"; draw(); });
   V.addEventListener("seeked", () => draw());
   if (V.readyState >= 1) { hasV = true; }
@@ -334,10 +337,10 @@ function Replay(P, src) {
     }
   }
   function step(i) { pause(); detail(i); seek(Math.max(seg.t0, seg.shots[i].t - 0.35)); }
-  function seek(t) { clockT = t; if (hasV) V.currentTime = t; draw(); }
+  function seek(t) { ended = false; clockT = t; if (hasV) V.currentTime = t; draw(); }
   function play() {
     if (!seg) return; playing = true; $(P + "Play").textContent = "❚❚"; $(P + "Big").hidden = true;
-    if (now() >= seg.t1 - 0.05 || now() < seg.t0 - 0.05) seek(seg.t0);
+    if (ended || now() >= seg.t1 - 0.05 || now() < seg.t0 - 0.05) seek(seg.t0);
     if (hasV) { V.playbackRate = rate; V.play().catch(() => {}); }
     last = null; requestAnimationFrame(tick);
   }
@@ -345,7 +348,7 @@ function Replay(P, src) {
   function tick(ts) {
     if (!playing) return;
     if (!hasV) { if (last != null) clockT += (ts - last) / 1000 * rate; last = ts; }
-    if (now() >= seg.t1) { pause(); draw(); return; }
+    if (now() >= seg.t1) { pause(); seek(seg.still ?? seg.t1); ended = true; draw(); return; } // 轉播常會切到特寫，停回最後一個比賽畫面
     let k = -1; seg.shots.forEach((q, i) => { if (q.status !== "missed" && now() >= q.t - 0.02) k = i; });
     if (k >= 0 && k !== sel) detail(k);
     draw(); requestAnimationFrame(tick);
@@ -382,9 +385,9 @@ function Replay(P, src) {
   }
   function draw() {
     if (!seg) return;
-    const t = now(), f = (t - seg.t0) / (seg.t1 - seg.t0);
+    const t = now(), f = ended ? 1 : (t - seg.t0) / (seg.t1 - seg.t0);
     $(P + "Prog").style.width = `${Math.max(0, Math.min(1, f)) * 100}%`; $(P + "Seek").value = Math.round(Math.max(0, Math.min(1, f)) * 10000);
-    $(P + "Clock").textContent = `${fmt(t - seg.t0)} / ${fmt(seg.t1 - seg.t0)}`;
+    $(P + "Clock").textContent = `${fmt(ended ? seg.t1 - seg.t0 : t - seg.t0)} / ${fmt(seg.t1 - seg.t0)}`;
     const ps = seg.pos(t), hit = seg.shots.filter(q => t - q.t >= 0 && t - q.t < 0.8).pop(); // 雙打節奏快，取最近的一拍
     // 俯視圖
     court();
@@ -403,7 +406,7 @@ function Replay(P, src) {
     $(P + "Far").innerHTML = sides.far; $(P + "Near").innerHTML = sides.near;
     // 影片疊圖
     OV.clearRect(0, 0, 1280, 720);
-    if (!show || !hasV) return;
+    if (!show || !hasV || t > (seg.live ?? Infinity)) return;
     const ball = seg.ball ? seg.ball(t) : [];
     if (ball.length > 1) { OV.strokeStyle = "#ffe14d"; OV.lineWidth = 4; OV.lineCap = "round"; OV.beginPath(); ball.forEach((b, i) => i ? OV.lineTo(b[0], b[1]) : OV.moveTo(b[0], b[1])); OV.stroke(); OV.fillStyle = "#ffe14d"; OV.beginPath(); OV.arc(...ball[ball.length - 1], 6, 0, 7); OV.fill(); }
     ps.forEach(p => {
@@ -453,7 +456,8 @@ function segOf(r) {
   });
   const n = shots.filter(q => q.status === "ok" || q.status === "bad").length, ok = shots.filter(q => q.status === "ok").length;
   return {
-    t0: r.t0, t1: r.t1, shots, info: `第 ${r.set} 局・比分 ${r.score}・球種 ${ok}/${n} 正確`, det: "標註的時間與位置",
+    t0: r.t0, t1: r.t1 - 0.3, still: r.t1 - 0.8, live: r.t1 - 0.55, shots, // 標註的回合結束 = r.t1 - 0.8
+     info: `第 ${r.set} 局・比分 ${r.score}・球種 ${ok}/${n} 正確`, det: "標註的時間與位置",
     pos: t => PL.map((k, i) => { const m = at(i, t); return { id: i, team: team(k), label: D.names[k], m, px: toPx(m), scale: m ? pxScale(m) : 1 }; }),
     trail: (i, t) => { const out = []; for (let d = 1.2; d >= 0; d -= 0.12) { const m = at(i, t - d); if (m) out.push(m); } return out; },
     sides: t => {
