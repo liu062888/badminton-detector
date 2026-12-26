@@ -328,8 +328,9 @@ window.ytFallback = function (V, box, note, id, msg, muted) {
   const stop = el => el.addEventListener("click", e => e.stopPropagation());
   function picker(text) {
     note.hidden = false;
-    note.innerHTML = `<div><b>${msg.title}</b><span>${text}</span><div class="ytbtns"><label class="ytbtn">${msg.pick}<input type="file" accept="video/*" hidden></label><a class="ytbtn" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${msg.watch}</a></div></div>`;
+    note.innerHTML = `<div><b>${msg.title}</b><span>${text}</span><div class="ytbtns">${/^https?:$/.test(location.protocol) ? '<button type="button" class="ytbtn ytretry">再試一次</button>' : ""}<label class="ytbtn">${msg.pick}<input type="file" accept="video/*" hidden></label><a class="ytbtn" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${msg.watch}</a></div></div>`;
     note.querySelectorAll(".ytbtn").forEach(stop);
+    const again = note.querySelector(".ytretry"); if (again) again.onclick = () => useYouTube();
     note.querySelector("input").onchange = e => { const f = e.target.files[0]; if (f) V.src = URL.createObjectURL(f); };
   }
   function loadApi() {
@@ -340,18 +341,22 @@ window.ytFallback = function (V, box, note, id, msg, muted) {
       const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; s.onerror = no; document.head.appendChild(s);
     });
   }
-  function useYouTube() {
+  // 第一次載入 YouTube 播放器可能很慢或連線失敗：先自動重試，最後才顯示失敗
+  function useYouTube(left = 2) {
     note.hidden = false; note.innerHTML = `<div><b>${msg.loading}</b></div>`;
     const host = document.createElement("div"); host.className = "ythost"; const slot = document.createElement("div"); host.appendChild(slot); box.insertBefore(host, box.firstChild);
-    let p = null, rate = 1, want = false, live = false;
-    const fail = () => {
+    let p = null, rate = 1, want = false, live = false, dead = false; const noCC = () => { try { p.unloadModule("captions"); p.unloadModule("cc"); } catch (e) {} }; // 關掉 CC 字幕
+    const fail = e => {
+      if (dead) return; dead = true;
       clearTimeout(timer); host.remove();
       if (live) { live = false; ["currentTime", "playbackRate", "readyState", "paused", "play", "pause"].forEach(k => delete V[k]); V.style.visibility = ""; V.dispatchEvent(new Event("error")); }
-      picker(msg.fail);
+      if (left > 0 && !(e && [2, 100, 101, 150].includes(e.data))) setTimeout(() => useYouTube(left - 1), 800); // 影片不存在或禁止嵌入就不用重試
+      else picker(msg.fail);
     };
-    const timer = setTimeout(() => { if (!live) fail(); }, 12000);
+    const timer = setTimeout(() => { if (!live) fail(); }, 20000);
     const ready = () => {
-      clearTimeout(timer); live = true; if (muted) p.mute();
+      if (dead) return;
+      clearTimeout(timer); live = true; if (muted) p.mute(); noCC();
       Object.defineProperty(V, "currentTime", { configurable: true, get: () => p.getCurrentTime() || 0, set: t => { p.seekTo(t, true); setTimeout(() => V.dispatchEvent(new Event("seeked")), 150); } });
       Object.defineProperty(V, "playbackRate", { configurable: true, get: () => rate, set: r => { rate = r; p.setPlaybackRate(r); } });
       Object.defineProperty(V, "readyState", { configurable: true, get: () => 4 });
@@ -362,10 +367,11 @@ window.ytFallback = function (V, box, note, id, msg, muted) {
       V.dispatchEvent(new Event("loadedmetadata")); V.dispatchEvent(new Event("loadeddata"));
     };
     loadApi().then(() => {
+      if (dead) return;
       p = new YT.Player(slot, { videoId: id, width: "100%", height: "100%",
-        playerVars: { controls: 0, rel: 0, playsinline: 1, disablekb: 1, fs: 0, iv_load_policy: 3, origin: location.origin },
+        playerVars: { controls: 0, rel: 0, playsinline: 1, disablekb: 1, fs: 0, iv_load_policy: 3, cc_load_policy: 0, origin: location.origin },
         events: { onReady: ready, onError: fail,
-          onStateChange: e => { if (e.data === 1 && !want) p.pauseVideo(); if (e.data === 2 || e.data === 1) V.dispatchEvent(new Event("seeked")); } } });
+          onStateChange: e => { if (e.data === 1) noCC(); if (e.data === 1 && !want) p.pauseVideo(); if (e.data === 2 || e.data === 1) V.dispatchEvent(new Event("seeked")); } } });
     }).catch(fail);
   }
   V.addEventListener("error", () => {

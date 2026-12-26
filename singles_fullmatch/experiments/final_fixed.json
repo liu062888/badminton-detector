@@ -1,0 +1,212 @@
+{
+ "S1": {
+  "f1": 0.71,
+  "ci": [
+   0.655,
+   0.763
+  ],
+  "p": 0.681,
+  "r": 0.762,
+  "hitter": 0.965,
+  "rally": [
+   437,
+   554
+  ],
+  "params": {
+   "2": [
+    0.7,
+    2.5,
+    3
+   ],
+   "3": [
+    0.7,
+    2.5,
+    3
+   ],
+   "4": [
+    0.7,
+    2.0,
+    3
+   ],
+   "8": [
+    0.7,
+    2.0,
+    3
+   ],
+   "9": [
+    0.7,
+    2.5,
+    3
+   ],
+   "16": [
+    0.7,
+    2.5,
+    3
+   ],
+   "20": [
+    0.7,
+    2.0,
+    2
+   ],
+   "31": [
+    0.7,
+    2.5,
+    3
+   ]
+  }
+ },
+ "S3_賽後": {
+  "acc": 0.706,
+  "acc_ci": [
+   0.681,
+   0.732
+  ],
+  "mf1": 0.662,
+  "mf1_ci": [
+   0.634,
+   0.691
+  ],
+  "chosen": {
+   "2": "BWP",
+   "3": "BWP",
+   "4": "BWP",
+   "8": "BWPR",
+   "9": "BWP",
+   "16": "BWP",
+   "20": "BWP",
+   "31": "BWP"
+  },
+  "n": 3674
+ },
+ "S3_即時": {
+  "acc": 0.565,
+  "acc_ci": [
+   0.539,
+   0.585
+  ],
+  "mf1": 0.51,
+  "mf1_ci": [
+   0.487,
+   0.527
+  ],
+  "chosen": {
+   "2": "bWPR",
+   "3": "bWP",
+   "4": "bWPR",
+   "8": "bWPR",
+   "9": "bWPR",
+   "16": "bWPR",
+   "20": "bWPR",
+   "31": "bWPR"
+  },
+  "n": 3674
+ },
+ "S3_model_selection": "GBDT vs MLP chosen by inner 3-fold on training matches; GBDT chosen in 8/8 folds for both conditions; final numbers unchanged",
+ "S3_learning_curve_macro_f1": {
+  "賽後": {
+   "1": 0.608,
+   "3": 0.647,
+   "5": 0.661,
+   "7": 0.662
+  },
+  "即時": {
+   "1": 0.413,
+   "3": 0.48,
+   "5": 0.495,
+   "7": 0.51
+  }
+ },
+ "S4_next_shot_singles": {
+  "all_true_history": {
+   "n": 5713,
+   "top1": 0.5057,
+   "top3": 0.9536
+  },
+  "subset_true_history": {
+   "n": 5373,
+   "top1": 0.506,
+   "top3": 0.9537
+  },
+  "subset_predicted_history": {
+   "n": 5373,
+   "top1": 0.4977,
+   "top3": 0.9466
+  },
+  "subset_majority_top1": 0.3609
+ },
+ "D3_next_shot_doubles": {
+  "majority_top1": 0.2866,
+  "true_history_top1": 0.5149,
+  "predicted_history_top1": 0.5014,
+  "predicted_history_top3": 0.9556,
+  "n": 8639
+ },
+ "D1_feature_test": {
+  "model": "GBDT",
+  "A 原本": {
+   "val": {
+    "accuracy": 0.8705,
+    "macro_f1": 0.8765,
+    "n": 7951
+   },
+   "test": {
+    "accuracy": 0.8675,
+    "macro_f1": 0.866,
+    "n": 9437
+   },
+   "test_macro_f1_95ci_by_match": [
+    0.8446,
+    0.8801
+   ]
+  },
+  "B 拿掉落點": {
+   "val": {
+    "accuracy": 0.7612,
+    "macro_f1": 0.7732,
+    "n": 7951
+   },
+   "test": {
+    "accuracy": 0.7565,
+    "macro_f1": 0.7633,
+    "n": 9437
+   },
+   "test_macro_f1_95ci_by_match": [
+    0.7288,
+    0.785
+   ]
+  },
+  "C 原本＋單打位置特徵": {
+   "val": {
+    "accuracy": 0.8713,
+    "macro_f1": 0.8784,
+    "n": 7951
+   },
+   "test": {
+    "accuracy": 0.8699,
+    "macro_f1": 0.869,
+    "n": 9437
+   },
+   "test_macro_f1_95ci_by_match": [
+    0.8501,
+    0.8805
+   ]
+  },
+  "D 拿掉落點＋單打位置特徵": {
+   "val": {
+    "accuracy": 0.763,
+    "macro_f1": 0.7748,
+    "n": 7951
+   },
+   "test": {
+    "accuracy": 0.7546,
+    "macro_f1": 0.7608,
+    "n": 9437
+   },
+   "test_macro_f1_95ci_by_match": [
+    0.726,
+    0.781
+   ]
+  }
+ },
+ "teammate_code_audit": "learn.py (S2,S4) and build_web.py/compare.py/train.py (D1-D3): split by match before training; epoch/model chosen on validation; test predicted once; next-shot tables fit on train matches only. Hyperparameter constants are hard-coded (origin not recorded)."
+}
