@@ -67,3 +67,7 @@ python -m unittest discover -s tests -v
 ```
 
 本專案供課堂小組使用。原始桌面與手機錄影未納入儲存庫。展示短片與簡報包含比賽轉播片段，對外分享前請先確認[片源、資料和權重的使用條件](SOURCES.md)。
+
+## 線上網站
+
+https://badminton-match-video-analysis.web.app （單打 8 場、雙打 2 場回放，以及上傳自己的影片分析）。網站程式碼與部署方式在 [`website/`](website/README.md)。

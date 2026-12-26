@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上傳影片分析 · Badminton Detector</title>
+<style>
+:root{color-scheme:dark;--bg:#081116;--ink:#f1f6f6;--muted:#9aafb8;--line:#25363f;--panel:#101e26;--lime:#d3f973;--a:#f5a56a;--b:#64dbed;--bad:#ff8f8f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{font-size:14px;border:1px solid var(--line);background:#14252e;border-radius:8px;cursor:pointer;padding:8px 14px}
+button:hover{border-color:#3b5562}
+button.primary{background:var(--lime);color:#0b1a1f;border-color:var(--lime);font-weight:700;padding:10px 20px}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+a{color:var(--lime)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+header .row{height:70px;display:flex;align-items:center;gap:12px}
+.brand{letter-spacing:-1px;display:flex;align-items:center;gap:7px;font-size:25px;font-weight:750;text-decoration:none;color:white;white-space:nowrap}.brand svg{color:var(--lime)}
+.subbrand{color:var(--muted);font-size:14px}
+.flex{flex:1}
+.seg{background:#0f1d24;border:1px solid var(--line);border-radius:10px;padding:4px;display:flex;gap:2px}
+.seg a{padding:9px 20px;border-radius:7px;text-decoration:none;color:#adc1ca;font-size:14px;white-space:nowrap}
+.seg a.active{background:#2b424d;color:white;font-weight:bold}
+@media(max-width:1000px){.subbrand{display:none}.seg a{padding:8px 10px}}@media(max-width:560px){.seg a{padding:7px 6px;font-size:13px}.brand{font-size:20px}}
+main{padding:26px 0 60px}
+h1{font-size:30px;margin:4px 0 6px;letter-spacing:-.5px}
+.lead{color:var(--muted);margin:0 0 22px;max-width:760px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.steps{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+.steps span{font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+.steps span.on{color:#0b1a1f;background:var(--lime);border-color:var(--lime);font-weight:700}
+.steps span.done{color:var(--lime);border-color:#3e5a2a}
+.drop{border:2px dashed #33505d;border-radius:14px;padding:46px 20px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--lime);background:#0d1b22}
+.drop b{font-size:19px;display:block;margin-bottom:6px}
+.drop p{margin:0;color:var(--muted);font-size:14px}
+.need{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:18px}
+.need div{border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;color:#c9d7dc}
+.need b{display:block;color:var(--ink);margin-bottom:2px}
+.court{position:relative;max-width:100%}
+#cv{width:100%;height:auto;border-radius:10px;display:block;touch-action:none;cursor:crosshair;background:#000}
+.bar2{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.bar2 label{font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.bar2 input[type=text]{background:#0f1d24;border:1px solid var(--line);border-radius:8px;padding:6px 10px;width:150px}
+input[type=range]{accent-color:var(--lime);width:260px}
+.hint{color:var(--muted);font-size:14px;margin:0 0 12px}
+.prog{height:12px;background:#0f1d24;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:14px 0 10px}
+.prog i{display:block;height:100%;width:0;background:var(--lime);transition:width .2s}
+.stage{font-size:20px;font-weight:700;margin:0}
+.detail{color:var(--muted);font-size:14px;margin:4px 0 0;font-variant-numeric:tabular-nums}
+.warn{color:#ffd48a;font-size:14px;margin:12px 0 0}
+.err{color:var(--bad);font-size:15px;margin:12px 0 0;white-space:pre-wrap}
+.sum{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+.sum div small{display:block;color:var(--muted);font-size:13px}
+.sum div b{font-size:28px;font-variant-numeric:tabular-nums}
+#res{width:100%;border:0;min-height:900px;display:block;border-radius:12px;background:var(--bg)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap row">
+<a class="brand" href="index.html"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(38,18,18)"><path d="M6 6Q18 1 30 6L23 23H13Z M13 5L16 23M23 5L20 23M10 16H26"/><path fill="currentColor" d="M13 26H23A5 5 0 0 1 13 26"/></g></svg>Badminton Detector</a>
+<div class="subbrand">羽球比賽影片分析</div>
+<div class="flex"></div>
+<nav class="seg"><a href="index.html?v=singles">單打</a><a href="index.html?v=match">雙打</a><a href="upload.html" class="active">上傳影片</a><a href="index.html?v=sresults">實驗結果</a></nav>
+</div></header>
+
+<main class="wrap">
+<h1>上傳影片分析</h1>
+<p class="lead">選一段單打比賽的轉播影片，系統會在你的瀏覽器裡找出每一次擊球、判斷擊球者和球種，並預測下一拍。影片不會上傳到任何伺服器。</p>
+<div class="steps" id="steps"><span class="on">1 選影片</span><span>2 對準球場</span><span>3 分析</span><span>4 結果</span></div>
+
+<!-- 1 選影片 -->
+<section class="panel" id="s1">
+  <label class="drop" id="drop"><input type="file" id="file" accept="video/*" hidden><b>選擇或拖曳影片檔</b><p>MP4、MOV、WebM</p></label>
+  <div class="need">
+    <div><b>單打、固定主鏡頭</b>和電視轉播一樣，從底線後方高處拍整個球場</div>
+    <div><b>建議 1–3 分鐘</b>每秒要算約 13 張畫面，影片越長等越久</div>
+    <div><b>用 Chrome 或 Edge</b>有顯示卡加速（WebGPU）時快很多；沒有時也能跑，只是比較慢</div>
+  </div>
+</section>
+
+<!-- 2 對準球場 -->
+<section class="panel" id="s2" hidden>
+  <p class="hint">拖曳四個點，對準球場<b>最外圍</b>的四個角（雙打邊線和底線的交點）。系統用它換算球員在場上的位置。</p>
+  <div class="court"><canvas id="cv" width="1280" height="720" aria-label="影片畫面與球場四角"></canvas></div>
+  <div class="bar2">
+    <label>換一張畫面 <input type="range" id="scrub" min="0" max="1000" value="100"></label>
+    <button id="reset" type="button">四角回到預設</button>
+    <label>上方球員 <input type="text" id="nameA" placeholder="上方球員"></label>
+    <label>下方球員 <input type="text" id="nameB" placeholder="下方球員"></label>
+    <div class="flex"></div>
+    <button id="back1" type="button">換影片</button>
+    <button class="primary" id="go" type="button">四角對準了，開始分析</button>
+  </div>
+  <p class="detail" id="vinfo"></p>
+</section>
+
+<!-- 3 分析 -->
+<section class="panel" id="s3" hidden>
+  <p class="stage" id="stage">準備中</p>
+  <div class="prog"><i id="pbar"></i></div>
+  <p class="detail" id="pdet"></p>
+  <p class="warn" id="pwarn" hidden></p>
+  <p class="err" id="perr" hidden></p>
+  <div class="bar2"><button id="stop" type="button">停止，用目前算好的部分分析</button><button id="back2" type="button" hidden>重新選影片</button></div>
+</section>
+
+<!-- 4 結果 -->
+<section id="s4" hidden>
+  <div class="sum">
+    <div><small>找到的回合</small><b id="nR">0</b></div>
+    <div><small>擊球</small><b id="nS">0</b></div>
+    <div><small>分析時間</small><b id="nT">0</b></div>
+    <div class="flex"></div>
+    <button id="dl" type="button">下載分析結果（JSON）</button>
+    <button id="again" type="button">分析另一部影片</button>
+  </div>
+  <p class="hint">球種是「賽後」模型的判斷（會用到下一拍的位置與時間）。上傳的影片沒有標註答案，所以這裡沒有對錯，只顯示模型的判斷與預測。</p>
+  <p class="warn" id="none" hidden>沒有找到任何回合。請確認是固定主鏡頭的單打畫面，並重新對準球場四角再試一次。</p>
+  <iframe id="res" title="分析結果"></iframe>
+</section>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const ORT = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
+const PYO = "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/";
+const MODEL = "upload/pose_w16.onnx", IH = 544, IW = 960;            // 和 Colab 的 YOLO11m-pose（imgsz 960）相同的輸入大小
+const DEF = [[409.4, 304.9], [861.0, 303.8], [284.6, 662.6], [984.4, 660.4]]; // ShuttleSet 44 場的中位數（1280×720，左上、右上、左下、右下）
+const LBL = ["左上", "右上", "左下", "右下"];
+const V = document.createElement("video"); V.muted = true; V.playsInline = true; V.preload = "auto";
+let url = null, fps = 30, eff = 30, corners = DEF.map(p => p.slice()), stopFlag = false, t0 = 0, OUT = null, fname = "";
+
+function steps(n) { $("steps").querySelectorAll("span").forEach((s, i) => { s.className = i + 1 < n ? "done" : i + 1 === n ? "on" : ""; }); ["s1", "s2", "s3", "s4"].forEach((id, i) => $(id).hidden = i + 1 !== n); }
+const fmtT = s => { s = Math.max(0, Math.round(s)); return s >= 60 ? `${Math.floor(s / 60)} 分 ${String(s % 60).padStart(2, "0")} 秒` : `${s} 秒`; };
+
+// ---------- 載入函式庫（選好影片就先在背景下載）----------
+const loadScript = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.crossOrigin = "anonymous"; s.onload = ok; s.onerror = () => no(new Error("無法載入 " + src)); document.head.appendChild(s); });
+let libs = null;
+function startLibs() {
+  if (libs) return libs;
+  libs = (async () => {
+    const modelP = fetchProgress(MODEL, p => { libs.modelPct = p; });
+    await loadScript(ORT + "ort.webgpu.min.js"); ort.env.wasm.wasmPaths = ORT;
+    await loadScript(PYO + "pyodide.js");
+    const py = await loadPyodide({ indexURL: PYO }); await py.loadPackage(["numpy", "pandas"]);
+    for (const f of ["common.py", "feats.py", "hitdet.py", "analyze.py"]) py.FS.writeFile("/home/pyodide/" + f, await (await fetch("upload/" + f, { cache: "no-cache" })).text());
+    py.globals.set("MJ", await (await fetch("upload/web_models.json")).text());
+    py.runPython("import sys, json\nsys.path.insert(0, '/home/pyodide')\nimport analyze\nanalyze.MODELS = json.loads(MJ)\ndel MJ");
+    return { py, model: await modelP };
+  })();
+  libs.modelPct = 0; return libs;
+}
+async function fetchProgress(u, cb) {
+  const r = await fetch(u); if (!r.ok) throw new Error("無法下載模型（" + r.status + "）");
+  const n = +r.headers.get("content-length") || 42e6, rd = r.body.getReader(), parts = []; let got = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; cb(Math.min(1, got / n)); }
+  const buf = new Uint8Array(got); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; } return buf;
+}
+
+// ---------- 1 選影片 ----------
+$("file").onchange = e => e.target.files[0] && pick(e.target.files[0]);
+$("drop").ondragover = e => { e.preventDefault(); $("drop").classList.add("over"); };
+$("drop").ondragleave = () => $("drop").classList.remove("over");
+$("drop").ondrop = e => { e.preventDefault(); $("drop").classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) pick(f); };
+async function pick(f) {
+  if (url) URL.revokeObjectURL(url);
+  url = URL.createObjectURL(f); fname = f.name; V.src = url; startLibs().catch(() => {});
+  try { await new Promise((ok, no) => { V.onloadedmetadata = ok; V.onerror = () => no(); }); }
+  catch (e) { alert("瀏覽器沒辦法播放這個影片檔，請換成 MP4（H.264）再試一次。"); return; }
+  fps = await detectFps(); eff = fps >= 47 ? fps / 2 : fps;        // 高幀率影片每 2 幀當 1 幀，取樣頻率和訓練資料一樣
+  $("vinfo").textContent = `${f.name}・${V.videoWidth}×${V.videoHeight}・${fmtT(V.duration)}・${Math.round(fps)} fps`;
+  corners = DEF.map(p => p.slice()); steps(2); await showAt(V.duration * 0.1);
+}
+async function detectFps() {
+  if (!("requestVideoFrameCallback" in V)) return 30;
+  const ts = [];
+  const r = await new Promise(res => {
+    const done = () => { V.pause(); const d = ts.slice(1).map((t, i) => t - ts[i]).filter(x => x > 0.004).sort((a, b) => a - b); res(d.length ? 1 / d[d.length >> 1] : 30); };
+    const timer = setTimeout(done, 2500);
+    const cb = (now, md) => { ts.push(md.mediaTime); if (ts.length < 14) V.requestVideoFrameCallback(cb); else { clearTimeout(timer); done(); } };
+    V.currentTime = Math.min(5, V.duration / 3); V.requestVideoFrameCallback(cb); V.play().catch(() => { clearTimeout(timer); res(30); });
+  });
+  return [24, 25, 30, 48, 50, 60].reduce((a, b) => Math.abs(b - r) < Math.abs(a - r) ? b : a);
+}
+
+// ---------- 2 對準球場四角 ----------
+const cv = $("cv"), cx = cv.getContext("2d");
+const seekTo = t => new Promise(res => { const h = () => { V.removeEventListener("seeked", h); res(); }; V.addEventListener("seeked", h); V.currentTime = Math.max(0, Math.min(V.duration - 0.05, t)); });
+async function showAt(t) { await seekTo(t); draw(); }
+function draw() {
+  cx.drawImage(V, 0, 0, 1280, 720);
+  const P = corners; cx.lineWidth = 3; cx.strokeStyle = "#d3f973"; cx.fillStyle = "rgba(211,249,115,.08)";
+  cx.beginPath(); cx.moveTo(...P[0]); cx.lineTo(...P[1]); cx.lineTo(...P[3]); cx.lineTo(...P[2]); cx.closePath(); cx.fill(); cx.stroke();
+  // 用四角換算出網子、單打邊線、發球線的位置畫成虛線：四角對準時，虛線也會剛好疊在場上的線
+  const M = homog([[0, 0], [6.1, 0], [0, 13.4], [6.1, 13.4]], P), pt = (x, y) => { const w = M[6] * x + M[7] * y + 1; return [(M[0] * x + M[1] * y + M[2]) / w, (M[3] * x + M[4] * y + M[5]) / w]; };
+  const seg = (a, b) => { cx.beginPath(); cx.moveTo(...pt(...a)); cx.lineTo(...pt(...b)); cx.stroke(); };
+  cx.setLineDash([8, 6]); cx.lineWidth = 2;
+  seg([0, 6.7], [6.1, 6.7]); seg([0.46, 0], [0.46, 13.4]); seg([5.64, 0], [5.64, 13.4]); seg([0, 4.72], [6.1, 4.72]); seg([0, 8.68], [6.1, 8.68]);
+  cx.setLineDash([]);
+  P.forEach((p, i) => {
+    cx.beginPath(); cx.arc(p[0], p[1], 11, 0, 7); cx.fillStyle = "#081116"; cx.fill(); cx.lineWidth = 3; cx.strokeStyle = "#d3f973"; cx.stroke();
+    cx.font = "700 22px -apple-system,'PingFang TC','Microsoft JhengHei',sans-serif"; cx.fillStyle = "#d3f973"; cx.textAlign = "center";
+    cx.fillText(LBL[i], p[0], p[1] + (i < 2 ? -20 : 36));
+  });
+}
+// 四點求單應性矩陣（平面座標 → 畫面），回傳 8 個係數
+function homog(src, dst) {
+  const A = [], b = [];
+  src.forEach(([x, y], i) => { const [u, v] = dst[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v); });
+  for (let c = 0; c < 8; c++) {                       // 高斯消去法
+    let m = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[m][c])) m = r;
+    [A[c], A[m]] = [A[m], A[c]]; [b[c], b[m]] = [b[m], b[c]];
+    for (let r = 0; r < 8; r++) if (r !== c) { const f = A[r][c] / A[c][c]; for (let k = c; k < 8; k++) A[r][k] -= f * A[c][k]; b[r] -= f * b[c]; }
+  }
+  return b.map((v, i) => v / A[i][i]);
+}
+const toCanvas = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 1280 / r.width, (e.clientY - r.top) * 720 / r.height]; };
+let drag = -1;
+cv.onpointerdown = e => { const p = toCanvas(e); let b = -1, bd = 60; corners.forEach((c, i) => { const d = Math.hypot(c[0] - p[0], c[1] - p[1]); if (d < bd) { bd = d; b = i; } }); drag = b; if (b >= 0) cv.setPointerCapture?.(e.pointerId); };
+cv.onpointermove = e => { if (drag < 0) return; const p = toCanvas(e); corners[drag] = [Math.max(0, Math.min(1280, p[0])), Math.max(0, Math.min(720, p[1]))]; draw(); };
+cv.onpointerup = cv.onpointercancel = () => { drag = -1; };
+$("scrub").oninput = e => showAt(V.duration * e.target.value / 1000);
+$("reset").onclick = () => { corners = DEF.map(p => p.slice()); draw(); };
+$("back1").onclick = () => { steps(1); $("file").value = ""; };
+
+// ---------- 3 分析 ----------
+function nms(b, s, iou) {
+  const o = s.map((v, i) => i).sort((a, c) => s[c] - s[a]), keep = [], dead = new Uint8Array(s.length);
+  for (const i of o) {
+    if (dead[i]) continue; keep.push(i);
+    const ai = (b[i][2] - b[i][0]) * (b[i][3] - b[i][1]);
+    for (const j of o) {
+      if (dead[j] || j === i) continue;
+      const w = Math.max(0, Math.min(b[i][2], b[j][2]) - Math.max(b[i][0], b[j][0])), h = Math.max(0, Math.min(b[i][3], b[j][3]) - Math.max(b[i][1], b[j][1]));
+      const inter = w * h, aj = (b[j][2] - b[j][0]) * (b[j][3] - b[j][1]); if (inter / (ai + aj - inter + 1e-9) > iou) dead[j] = 1;
+    }
+    dead[i] = 1;
+  }
+  return keep;
+}
+$("stop").onclick = () => { stopFlag = true; $("stop").disabled = true; $("stage").textContent = "停止中…"; };
+$("back2").onclick = () => { steps(1); $("file").value = ""; };
+$("go").onclick = run;
+function fail(msg) { $("perr").hidden = false; $("perr").textContent = msg; $("stop").hidden = true; $("back2").hidden = false; }
+async function run() {
+  steps(3); stopFlag = false; $("stop").disabled = false; $("stop").hidden = false; $("back2").hidden = true; $("perr").hidden = true; $("pwarn").hidden = true;
+  t0 = performance.now(); const bar = x => $("pbar").style.width = (x * 100).toFixed(1) + "%";
+  let L;
+  try {
+    const L0 = startLibs(); $("stage").textContent = "下載模型與分析程式";
+    while (!L) { const r = await Promise.race([L0, new Promise(ok => setTimeout(() => ok(null), 300))]); if (r) L = r; else { bar(0.9 * libs.modelPct); $("pdet").textContent = `姿勢模型 ${Math.round(libs.modelPct * 100)}%（約 42 MB，第一次需要下載，之後瀏覽器會記住）`; } }
+  } catch (e) { libs = null; return fail("載入失敗：" + e.message + "\n請確認網路連線後重新整理再試一次。"); }
+  // 姿勢模型：有 WebGPU 用 WebGPU，不行就用 CPU（WASM）
+  $("stage").textContent = "啟動姿勢模型"; $("pdet").textContent = ""; let sess = null, ep = "WebGPU";
+  const adapter = navigator.gpu ? await navigator.gpu.requestAdapter().catch(() => null) : null;
+  if (adapter) { try { sess = await ort.InferenceSession.create(L.model, { executionProviders: ["webgpu"] }); } catch (e) { sess = null; } }
+  if (!sess) { ep = "CPU"; try { sess = await ort.InferenceSession.create(L.model, { executionProviders: ["wasm"] }); } catch (e) { return fail("姿勢模型無法啟動：" + e.message); } }
+  if (ep === "CPU") { $("pwarn").hidden = false; $("pwarn").textContent = "這台電腦的瀏覽器沒有顯示卡加速（WebGPU），改用 CPU 計算，會慢很多。建議用最新版 Chrome 或 Edge，或只分析較短的片段。"; }
+  const N = Math.floor(V.duration * eff), FR = [], BX = [], KP = [];
+  const c = document.createElement("canvas"); c.width = IW; c.height = IH; const g = c.getContext("2d", { willReadFrequently: true });
+  const w = V.videoWidth, h = V.videoHeight, r = Math.min(IH / h, IW / w), nw = Math.round(w * r), nh = Math.round(h * r), dx = Math.round((IW - nw) / 2 - 0.1), dy = Math.round((IH - nh) / 2 - 0.1);
+  const x = new Float32Array(3 * IH * IW), HW = IH * IW, inName = sess.inputNames[0];
+  let done = 0, lastF = -1; const total = Math.ceil(N / 2), tp = performance.now();
+  $("stage").textContent = "抽取球員姿勢";
+  for (let f = 0; f < N && !stopFlag; f += 2) {
+    await seekTo((f + 0.25) / eff);
+    g.fillStyle = "rgb(114,114,114)"; g.fillRect(0, 0, IW, IH); g.drawImage(V, dx, dy, nw, nh);
+    const px = g.getImageData(0, 0, IW, IH).data;
+    for (let i = 0, j = 0; i < HW; i++, j += 4) { x[i] = px[j] / 255; x[HW + i] = px[j + 1] / 255; x[2 * HW + i] = px[j + 2] / 255; }
+    let y;
+    try { const o = await sess.run({ [inName]: new ort.Tensor("float32", x, [1, 3, IH, IW]) }); y = o[sess.outputNames[0]]; }
+    catch (e) { return fail("姿勢模型計算失敗：" + e.message); }
+    const C = y.dims[1], A = y.dims[2], d = y.data, bs = [], sc = [], ks = [];
+    for (let a = 0; a < A; a++) {
+      const s = d[4 * A + a]; if (s <= 0.25) continue;
+      const bx = d[a], by = d[A + a], bw = d[2 * A + a], bh = d[3 * A + a];
+      bs.push([bx - bw / 2, by - bh / 2, bx + bw / 2, by + bh / 2]); sc.push(s);
+      const k = new Float32Array(51); for (let q = 0; q < 51; q++) k[q] = d[(5 + q) * A + a]; ks.push(k);
+    }
+    for (const i of nms(bs, sc, 0.7)) {
+      const b = bs[i]; FR.push(f); BX.push((b[0] - dx) / r, (b[1] - dy) / r, (b[2] - dx) / r, (b[3] - dy) / r);
+      const k = ks[i]; for (let q = 0; q < 17; q++) KP.push((k[3 * q] - dx) / r, (k[3 * q + 1] - dy) / r, k[3 * q + 2]);
+    }
+    done++; lastF = f;
+    if (done % 3 === 0 || done === total) {
+      const per = (performance.now() - tp) / done / 1000; bar(done / total * 0.92);
+      $("pdet").textContent = `第 ${done} / ${total} 張畫面（影片 ${fmtT(f / eff)} / ${fmtT(V.duration)}）・使用 ${ep}・每張 ${per.toFixed(2)} 秒・預估還要 ${fmtT(per * (total - done))}`;
+    }
+  }
+  if (done < 20) return fail("算好的畫面太少，沒辦法分析。");
+  $("stop").hidden = true; $("stage").textContent = "找擊球、判斷球種"; $("pdet").textContent = "通常不到 1 分鐘"; bar(0.95);
+  await new Promise(ok => setTimeout(ok, 50));
+  try {
+    const nF = stopFlag ? lastF + 1 : N;
+    const fn = L.py.globals.get("analyze").run_from_js;
+    const js = fn(new Int32Array(FR), new Float32Array(BX), new Float32Array(KP), [w, h], eff, nF, corners,
+                  null, fname || "上傳的影片", url, [$("nameA").value.trim() || "上方球員", $("nameB").value.trim() || "下方球員"]);
+    OUT = JSON.parse(js); fn.destroy && fn.destroy();
+  } catch (e) { return fail("分析失敗：" + (e.message || e)); }
+  bar(1); show((performance.now() - t0) / 1000);
+}
+
+// ---------- 4 結果 ----------
+function show(sec) {
+  steps(4); const s = OUT.summary;
+  $("nR").textContent = s.rallies; $("nS").textContent = s.strokes; $("nT").textContent = fmtT(sec);
+  $("none").hidden = s.rallies > 0; $("res").hidden = s.rallies === 0;
+  if (s.rallies) {
+    window.UPLOAD_DATA = OUT; const f = $("res");
+    f.onload = () => { const fit = () => { try { f.style.height = f.contentDocument.documentElement.scrollHeight + "px"; } catch (e) {} }; fit(); setTimeout(fit, 600); };
+    f.src = "detector.html?m=upload";
+  }
+}
+$("again").onclick = () => { $("res").src = "about:blank"; steps(1); $("file").value = ""; };
+$("dl").onclick = () => {
+  const o = JSON.parse(JSON.stringify(OUT)); o.match.video = fname;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: "application/json" }));
+  a.download = (fname.replace(/\.[^.]+$/, "") || "analysis") + "_analysis.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+</script>
+</body>
+</html>
